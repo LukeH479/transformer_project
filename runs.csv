@@ -1,0 +1,2 @@
+run_id,BATCH_SIZE,CONTEXT_LENGTH,EMBEDDING_DIM,NUM_HEADS,NUM_LAYERS,NUM_STEPS,NUM_EVAL_STEPS,comment,recording_method,final_train_loss,final_validation_loss
+1,16,128,32,4,1,100,10,First run,manual,3.4500,3.5176

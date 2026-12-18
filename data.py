@@ -24,17 +24,10 @@ def sample_batch_from_split(input_data, target_data, num=BATCH_SIZE):
     return X, y
 
 
-
-def main():
-    text = Path("data/raw/shakespeare.txt").read_text(encoding="utf-8")
-
-    text_to_id = generate_text_to_id_map(text)
-    token_ids = encode_sequence(text, text_to_id)
-
+def create_splits(token_ids):
     data = torch.tensor(token_ids, dtype=torch.long)
-
     split = int(len(data) * 0.9)
-
+    
     train_data = data[:split]
     val_data = data[split:]
 
@@ -43,6 +36,18 @@ def main():
 
     val_inputs = val_data[:-1]
     val_targets = val_data[1:]
+
+    return train_inputs, train_targets, val_inputs, val_targets
+    
+
+
+def main():
+    text = Path("data/raw/shakespeare.txt").read_text(encoding="utf-8")
+
+    text_to_id = generate_text_to_id_map(text)
+    token_ids = encode_sequence(text, text_to_id)
+
+    train_inputs, train_targets, _, _ = create_splits(token_ids)
 
     X, y = sample_batch_from_split(train_inputs, train_targets)
 

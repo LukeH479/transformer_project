@@ -1,7 +1,7 @@
 import torch
 from torch import nn
 
-from config import CONTEXT_LENGTH, EMBEDDING_DIM, NUM_HEADS, NUM_TRANSFORMER_BLOCKS
+from config import CONTEXT_LENGTH, EMBEDDING_DIM, NUM_HEADS, NUM_LAYERS
 
 class AttentionHead(nn.Module):
     def __init__(self,head_dim):
@@ -71,7 +71,20 @@ class TransformerBlock(nn.Module):
     def __init__(self):
         super().__init__()
 
+        self.attention_norm = nn.LayerNorm(EMBEDDING_DIM)
+        self.attention = MultiHeadAttention()
 
+        self.feed_forward = nn.Sequential(
+            nn.Linear(EMBEDDING_DIM, EMBEDDING_DIM * 4),
+            nn.GELU(),
+            nn.Linear(EMBEDDING_DIM * 4, EMBEDDING_DIM),
+        )
+        self.feed_forward_norm = nn.LayerNorm(EMBEDDING_DIM)
+
+    def forward(self,x):
+        x = x + self.attention(self.attention_norm(x))
+        x = x + self.feed_forward(self.feed_forward_norm(x))
+        return x
 
 
 class LanguageModel(nn.Module):
@@ -83,15 +96,14 @@ class LanguageModel(nn.Module):
             CONTEXT_LENGTH, EMBEDDING_DIM
         )
 
-        self.attention_norm = nn.LayerNorm(EMBEDDING_DIM)
-        self.attention = MultiHeadAttention()
+        self.transformer_blocks = nn.Sequential(*[
+            TransformerBlock()
+            for _ in range(NUM_LAYERS)
+        ])
 
-        self.feed_forward = nn.Sequential(
-            nn.Linear(EMBEDDING_DIM, EMBEDDING_DIM * 4),
-            nn.GELU(),
-            nn.Linear(EMBEDDING_DIM * 4, EMBEDDING_DIM),
-        )
-        self.feed_forward_norm = nn.LayerNorm(EMBEDDING_DIM)
+        self.finalnorm = nn.LayerNorm(EMBEDDING_DIM)
+
+        self.output_projection = nn.Linear(EMBEDDING_DIM, vocab_size)
 
 
     def forward(self, token_ids):
@@ -107,11 +119,11 @@ class LanguageModel(nn.Module):
 
         x = token_vectors + position_vectors
 
-        x = x + self.attention(self.attention_norm(x))
+        x = self.transformer_blocks(x)
 
-        x = x + self.feed_forward(self.feed_forward_norm(x))
-
-        return x
+        x = self.finalnorm(x)
+        logits = self.output_projection(x)
+        return logits
 
 
 if __name__ == "__main__":
@@ -121,4 +133,4 @@ if __name__ == "__main__":
     token_ids = torch.randint(0, 65, (2, 8))
 
     output = model(token_ids)
-    print(output.shape)  # (2, 8, EMBEDDING_DIM)
+    print(output.shape)  # (2, 8, 65)
