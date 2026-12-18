@@ -1,11 +1,15 @@
+# Character-level tokenization: build a vocabulary and convert between text and token IDs.
+
 from pathlib import Path
 
 
+# Assign each distinct character a token ID using a sorted vocabulary.
 def generate_text_to_id_map(text):
     chars = sorted(set(text))
     return {char: i for i, char in enumerate(chars)}
 
 
+# Convert text to token IDs; characters outside the vocabulary raise a KeyError.
 def encode_sequence(text, text_to_id):
     encoding = []
     for char in text:
@@ -13,6 +17,7 @@ def encode_sequence(text, text_to_id):
     return encoding
 
 
+# Convert token IDs back to a string using the reverse vocabulary mapping.
 def decode_sequence(tokens, id_to_text):
     text = []
     for t in tokens:
@@ -20,6 +25,7 @@ def decode_sequence(tokens, id_to_text):
     return "".join(text)
 
 
+# Check that encoding and decoding the sample text recovers the original string.
 def tokenize():
     text = Path("data/raw/shakespeare.txt").read_text(encoding="utf-8")
     text = "hello world!"

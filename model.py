@@ -1,9 +1,12 @@
+# A decoder-only transformer with learned embeddings, causal attention, pre-norm blocks, and vocabulary logits.
+
 import torch
 from torch import nn
 
 from config import CONTEXT_LENGTH, EMBEDDING_DIM, NUM_HEADS, NUM_LAYERS
 
 class AttentionHead(nn.Module):
+    # Create query, key, and value projections and the attention scaling and softmax.
     def __init__(self,head_dim):
         super().__init__()
 
@@ -15,6 +18,7 @@ class AttentionHead(nn.Module):
         self.softmax = nn.Softmax(dim=-1)
 
 
+    # Compute masked attention and return a weighted value vector at each position.
     def forward(self, x):
         sequence_length = x.shape[1]
 
@@ -23,7 +27,7 @@ class AttentionHead(nn.Module):
         v = self.value(x)
 
         attention_scores = (q
-            @ k.transpose(-2,-1) 
+            @ k.transpose(-2,-1)
         ) / self.square_root_dimen
 
         causal_mask = torch.ones(
@@ -32,7 +36,7 @@ class AttentionHead(nn.Module):
             dtype=torch.bool,
             device=x.device
         ).triu(diagonal=1)
-        
+
         attention_scores = attention_scores.masked_fill(
             causal_mask, float("-inf")
         )
@@ -45,6 +49,7 @@ class AttentionHead(nn.Module):
 
 
 class MultiHeadAttention(nn.Module):
+    # Create independent attention heads and a projection to combine their features.
     def __init__(self):
         super().__init__()
 
@@ -60,6 +65,7 @@ class MultiHeadAttention(nn.Module):
 
         self.projection = nn.Linear(EMBEDDING_DIM, EMBEDDING_DIM)
 
+    # Concatenate head outputs along the feature dimension and project the result.
     def forward(self, x):
         head_outputs = [head(x) for head in self.heads]
         combined = torch.cat(head_outputs, dim=-1)
@@ -68,6 +74,7 @@ class MultiHeadAttention(nn.Module):
 
 
 class TransformerBlock(nn.Module):
+    # Create attention and feed-forward sublayers, each with its own layer normalization.
     def __init__(self):
         super().__init__()
 
@@ -81,6 +88,7 @@ class TransformerBlock(nn.Module):
         )
         self.feed_forward_norm = nn.LayerNorm(EMBEDDING_DIM)
 
+    # Apply pre-norm attention and feed-forward transformations with residual additions.
     def forward(self,x):
         x = x + self.attention(self.attention_norm(x))
         x = x + self.feed_forward(self.feed_forward_norm(x))
@@ -88,6 +96,7 @@ class TransformerBlock(nn.Module):
 
 
 class LanguageModel(nn.Module):
+    # Create token and position embeddings, stacked transformer blocks, and the output layers.
     def __init__(self, vocab_size):
         super().__init__()
 
@@ -106,6 +115,7 @@ class LanguageModel(nn.Module):
         self.output_projection = nn.Linear(EMBEDDING_DIM, vocab_size)
 
 
+    # Map batched token IDs to next-token logits with shape (batch size, sequence length, vocabulary size).
     def forward(self, token_ids):
         batch_size, sequence_length = token_ids.shape
 
