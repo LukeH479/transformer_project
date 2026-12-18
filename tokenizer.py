@@ -21,14 +21,12 @@ def decode_sequence(tokens, id_to_text):
 
 
 def tokenize():
-    # text = Path("data/raw/shakespeare.txt").read_text(encoding="utf-8")
+    text = Path("data/raw/shakespeare.txt").read_text(encoding="utf-8")
     text = "hello world!"
     text_to_id = generate_text_to_id_map(text)
     tokens = encode_sequence(text, text_to_id)
-    print(tokens)
     id_to_text = {value: key for key, value in text_to_id.items()}
     decoded_text = decode_sequence(tokens, id_to_text)
-    print(decoded_text)
     assert decoded_text == text
 
 if __name__ == "__main__":
