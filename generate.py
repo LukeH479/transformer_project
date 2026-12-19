@@ -3,7 +3,8 @@
 import torch
 from pathlib import Path
 
-from tokenizer import generate_text_to_id_map, encode_sequence, decode_sequence
+from tokenizer import byte_level_bpe, encode_sequence, decode_sequence
+from data import get_split_pos
 from model import LanguageModel
 from config import CONTEXT_LENGTH
 
@@ -16,11 +17,8 @@ def main():
     print(f"Using device: {device}")
 
 
-    text = Path("data/raw/shakespeare.txt").read_text(encoding="utf-8")
-    text_to_id_map = generate_text_to_id_map(text)
-    id_to_text = {value: key for key, value in text_to_id_map.items()}
-
-    num_tokens = len(text_to_id_map)
+    text = Path("data/raw/shakespeare.txt").read_text(encoding="utf-8")[0:10_000]
+    bytes_to_tokens, num_tokens = byte_level_bpe(text[:get_split_pos(len(text))])
 
     model = LanguageModel(num_tokens)
 
@@ -35,7 +33,7 @@ def main():
     model.eval()
 
     prompt = "Is this a dagger which I see"
-    output_ids = encode_sequence(prompt,text_to_id_map)
+    output_ids = encode_sequence(prompt,bytes_to_tokens)
 
     output_ids = torch.tensor(
         output_ids,
@@ -63,7 +61,7 @@ def main():
 
     output_text = decode_sequence(
         output_ids[0].tolist(),
-        id_to_text,
+        bytes_to_tokens,
     )
 
     print(output_text)

@@ -4,8 +4,8 @@ import torch
 from pathlib import Path
 
 from model import LanguageModel
-from tokenizer import generate_text_to_id_map, encode_sequence
-from data import create_splits, sample_batch_from_split
+from tokenizer import byte_level_bpe, encode_sequence
+from data import create_splits, sample_batch_from_split, get_split_pos
 
 from config import NUM_STEPS, NUM_EVAL_STEPS, EVAL_INTERVAL
 
@@ -43,17 +43,17 @@ def main():
     print(f"Using device: {device}")
 
 
-    text = Path("data/raw/shakespeare.txt").read_text(encoding="utf-8")
-    text_to_id_map = generate_text_to_id_map(text)
+    text = Path("data/raw/shakespeare.txt").read_text(encoding="utf-8")[0:10_000]
+    bytes_to_tokens, num_tokens = byte_level_bpe(text[:get_split_pos(len(text))])
+    
 
-    num_tokens = len(text_to_id_map)
+    train_inputs, train_targets, val_inputs, val_targets = create_splits(text,bytes_to_tokens)
 
-    token_ids = encode_sequence(text,text_to_id_map)
 
     model = LanguageModel(num_tokens).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
 
-    train_inputs, train_targets, val_inputs, val_targets = create_splits(token_ids)
+    
 
     model.train()
 

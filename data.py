@@ -3,7 +3,7 @@
 from pathlib import Path
 import torch
 from config import BATCH_SIZE, CONTEXT_LENGTH
-from tokenizer import generate_text_to_id_map, encode_sequence
+from tokenizer import byte_level_bpe, encode_sequence
 
 
 # Sample aligned input and target chunks with shape (batch size, context length).
@@ -28,12 +28,9 @@ def sample_batch_from_split(input_data, target_data, num=BATCH_SIZE):
 
 
 # Split token IDs 90/10 and shift each split by one token to create prediction targets.
-def create_splits(token_ids):
-    data = torch.tensor(token_ids, dtype=torch.long)
-    split = int(len(data) * 0.9)
-
-    train_data = data[:split]
-    val_data = data[split:]
+def create_splits(text, bytes_to_tokens):
+    train_data = torch.tensor(encode_sequence(text[:get_split_pos(len(text))],bytes_to_tokens),dtype=torch.long)
+    val_data = torch.tensor(encode_sequence(text[get_split_pos(len(text)):],bytes_to_tokens),dtype=torch.long)
 
     train_inputs = train_data[:-1]
     train_targets = train_data[1:]
@@ -44,15 +41,19 @@ def create_splits(token_ids):
     return train_inputs, train_targets, val_inputs, val_targets
 
 
+def get_split_pos(size, type="train_val"):
+    if type=="train_val":
+        split = int(size * 0.9)
+
+    return split
 
 # Load the corpus and print the shapes of a sample training batch.
 def main():
-    text = Path("data/raw/shakespeare.txt").read_text(encoding="utf-8")
+    text = Path("data/raw/shakespeare.txt").read_text(encoding="utf-8")[:10_000]
 
-    text_to_id = generate_text_to_id_map(text)
-    token_ids = encode_sequence(text, text_to_id)
+    bytes_to_tokens, _ = byte_level_bpe(text[:get_split_pos(len(text))])
 
-    train_inputs, train_targets, _, _ = create_splits(token_ids)
+    train_inputs, train_targets, _, _ = create_splits(text, bytes_to_tokens)
 
     X, y = sample_batch_from_split(train_inputs, train_targets)
 
