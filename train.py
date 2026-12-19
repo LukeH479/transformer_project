@@ -4,7 +4,7 @@ import torch
 from pathlib import Path
 
 from model import LanguageModel
-from tokenizer import byte_level_bpe, save_merge_rules
+from tokenizer import byte_level_bpe, save_merge_rules, load_merge_rules
 from data import create_splits, sample_batch_from_split, get_split_pos
 from experiment import create_run_directory, save_config, save_metrics, save_run_summary
 
@@ -37,7 +37,7 @@ def evaluate(model, inputs, targets, num_batches = NUM_EVAL_STEPS):
 
 
 # Prepare data and the device, train with AdamW, report losses, and save the final weights.
-def main(run_id):
+def main(run_id, record_summary=True, tokenizer_path=None):
     run_directory = create_run_directory(run_id)
     save_config(run_directory)
     print(f"Run directory: {run_directory}")
@@ -49,7 +49,12 @@ def main(run_id):
 
 
     text = Path("data/raw/shakespeare.txt").read_text(encoding="utf-8")
-    bytes_to_tokens, num_tokens = byte_level_bpe(text[:get_split_pos(len(text))])
+    if tokenizer_path is None:
+        bytes_to_tokens, num_tokens = byte_level_bpe(text[:get_split_pos(len(text))])
+    else:
+        bytes_to_tokens = load_merge_rules(tokenizer_path)
+        num_tokens = 256 + len(bytes_to_tokens)
+        print(f"Loaded tokenizer: {tokenizer_path}")
     
 
     train_inputs, train_targets, val_inputs, val_targets = create_splits(text,bytes_to_tokens)
@@ -88,7 +93,8 @@ def main(run_id):
 
     torch.save(model.state_dict(), run_directory / "model.pt")
     save_merge_rules(bytes_to_tokens, run_directory / "merge_rules.json")
-    save_run_summary(run_directory)
+    if record_summary:
+        save_run_summary(run_directory)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,9 @@
-run_id,BATCH_SIZE,CONTEXT_LENGTH,EMBEDDING_DIM,NUM_HEADS,NUM_LAYERS,NUM_STEPS,NUM_EVAL_STEPS,EVAL_INTERVAL,comment,recording_method,final_train_loss,final_validation_loss
-1,16,128,32,4,1,100,10,10,First run,manual,3.4500,3.5176
-2,16,128,32,4,1,100,10,10,Moved training to Mac GPU (MPS).,manual,3.5514,3.5040
-3,32,256,128,4,4,5000,20,250,Larger model trained for 5000 steps on Mac GPU (MPS).,manual,1.5211,1.6918
-4,32,256,128,4,4,5000,20,250,Rerun to save a model for generation; checkpoint saved to checkpoints/model.pt.,manual,1.5635,1.7024
-5,32,256,128,4,4,5000,20,100,Implemented subword tokenisation.,manual,3.1925,4.0312
-6,32,256,128,4,4,100,5,10,This was a smoke run to test the automatic writing,automatic,6.166860103607178,6.148042106628418
+run_id,BATCH_SIZE,CONTEXT_LENGTH,EMBEDDING_DIM,NUM_HEADS,NUM_LAYERS,NUM_STEPS,NUM_EVAL_STEPS,EVAL_INTERVAL,VOCAB_SIZE,LEARNING_RATE,SPLIT_SIZE,comment,recording_method,final_train_loss,final_validation_loss
+1,16,128,32,4,1,100,10,10,,0.0003,0.9,First run,manual,3.4500,3.5176
+2,16,128,32,4,1,100,10,10,,0.0003,0.9,Moved training to Mac GPU (MPS).,manual,3.5514,3.5040
+3,32,256,128,4,4,5000,20,250,,0.0003,0.9,Larger model trained for 5000 steps on Mac GPU (MPS).,manual,1.5211,1.6918
+4,32,256,128,4,4,5000,20,250,,0.0003,0.9,Rerun to save a model for generation; checkpoint saved to checkpoints/model.pt.,manual,1.5635,1.7024
+5,32,256,128,4,4,5000,20,100,1024,0.0003,0.9,Implemented subword tokenisation.,manual,3.1925,4.0312
+6,32,256,128,4,4,100,5,10,1024,0.0003,0.9,This was a smoke run to test the automatic writing,automatic,6.166860103607178,6.148042106628418
+8,32,256,128,4,4,5000,20,250,1024,0.0003,0.9,This was meant to test rewriting this file with a new config but did not work,manual,3.208258867263794,3.98637717962265
+10,32,256,128,4,4,100,5,10,1024,0.0003,0.9,,automatic,6.144474506378174,6.159661293029785

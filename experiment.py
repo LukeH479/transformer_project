@@ -1,4 +1,5 @@
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 import csv
 import json
 import re
@@ -57,6 +58,43 @@ def save_metrics(run_directory, step, train_loss, validation_loss):
         writer.writerow([step, train_loss, validation_loss])
 
 
+def update_summary_columns(config_path, summary_path="runs.csv"):
+    settings = json.loads(Path(config_path).read_text(encoding="utf-8"))
+    summary_path = Path(summary_path)
+    with summary_path.open(newline="", encoding="utf-8") as file:
+        reader = csv.DictReader(file)
+        columns = reader.fieldnames
+        if not columns:
+            raise ValueError("runs.csv must already have column headings")
+        rows = list(reader)
+
+    new_columns = [name for name in settings if name not in columns]
+    # Keep the summary fields at the end, after all existing and new settings.
+    summary_columns = ["comment", "recording_method", "final_train_loss", "final_validation_loss"]
+    updated_columns = [name for name in columns + new_columns if name not in summary_columns]
+    updated_columns += summary_columns
+    if updated_columns == columns:
+        return
+    columns = updated_columns
+
+    # Write beside the original so replacement happens only after writing succeeds.
+    temporary_path = None
+    try:
+        with NamedTemporaryFile(
+            mode="w", newline="", encoding="utf-8", dir=summary_path.parent,
+            prefix=summary_path.name + ".", suffix=".tmp", delete=False,
+        ) as file:
+            temporary_path = Path(file.name)
+            writer = csv.DictWriter(file, fieldnames=columns, lineterminator="\n")
+            writer.writeheader()
+            # Missing historical settings become blank cells, not today's values.
+            writer.writerows(rows)
+        temporary_path.replace(summary_path)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+
+
 def save_run_summary(run_directory, summary_path="runs.csv"):
     settings = json.loads((run_directory / "config.json").read_text(encoding="utf-8"))
     with (run_directory / "metrics.csv").open(newline="", encoding="utf-8") as file:
@@ -66,7 +104,8 @@ def save_run_summary(run_directory, summary_path="runs.csv"):
     if final_metrics is None or int(final_metrics["step"]) != settings["NUM_STEPS"]:
         raise ValueError("The run must have final-step metrics before recording its summary")
 
-    # Use the existing header; newer configuration fields are ignored for now.
+    # Add missing configuration columns before reading the header for this row.
+    update_summary_columns(run_directory / "config.json", summary_path)
     summary_path = Path(summary_path)
     with summary_path.open(newline="", encoding="utf-8") as file:
         columns = next(csv.reader(file), None)
@@ -81,6 +120,12 @@ def save_run_summary(run_directory, summary_path="runs.csv"):
         "final_train_loss": final_metrics["train_loss"],
         "final_validation_loss": final_metrics["validation_loss"],
     })
+    # A manually edited CSV may be missing its final newline.
+    with summary_path.open("rb") as file:
+        file.seek(-1, 2)
+        needs_newline = file.read(1) not in (b"\n", b"\r")
     with summary_path.open("a", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=columns, extrasaction="ignore")
+        if needs_newline:
+            file.write("\n")
+        writer = csv.DictWriter(file, fieldnames=columns, extrasaction="ignore", lineterminator="\n")
         writer.writerow(summary)

@@ -9,11 +9,11 @@ NUM_HEADS = 4
 NUM_LAYERS = 4
 
 # Total training batches and optimizer updates in one run.
-NUM_STEPS = 5000
+NUM_STEPS = 100
 # Validation batches to average for each evaluation; no weight updates.
-NUM_EVAL_STEPS = 20
+NUM_EVAL_STEPS = 5
 # Run validation and print losses every this many training steps.
-EVAL_INTERVAL = 250
+EVAL_INTERVAL = 10
 
 LEARNING_RATE = 3e-4
 
