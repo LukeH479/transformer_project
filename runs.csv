@@ -4,3 +4,4 @@ run_id,BATCH_SIZE,CONTEXT_LENGTH,EMBEDDING_DIM,NUM_HEADS,NUM_LAYERS,NUM_STEPS,NU
 3,32,256,128,4,4,5000,20,250,Larger model trained for 5000 steps on Mac GPU (MPS).,manual,1.5211,1.6918
 4,32,256,128,4,4,5000,20,250,Rerun to save a model for generation; checkpoint saved to checkpoints/model.pt.,manual,1.5635,1.7024
 5,32,256,128,4,4,5000,20,100,Implemented subword tokenisation.,manual,3.1925,4.0312
+6,32,256,128,4,4,100,5,10,This was a smoke run to test the automatic writing,automatic,6.166860103607178,6.148042106628418

@@ -6,8 +6,9 @@ from pathlib import Path
 from model import LanguageModel
 from tokenizer import byte_level_bpe, save_merge_rules
 from data import create_splits, sample_batch_from_split, get_split_pos
+from experiment import create_run_directory, save_config, save_metrics, save_run_summary
 
-from config import NUM_STEPS, NUM_EVAL_STEPS, EVAL_INTERVAL
+from config import NUM_STEPS, NUM_EVAL_STEPS, EVAL_INTERVAL, LEARNING_RATE
 
 
 # Average loss over sampled batches without gradients, then restore training mode.
@@ -36,7 +37,11 @@ def evaluate(model, inputs, targets, num_batches = NUM_EVAL_STEPS):
 
 
 # Prepare data and the device, train with AdamW, report losses, and save the final weights.
-def main():
+def main(run_id):
+    run_directory = create_run_directory(run_id)
+    save_config(run_directory)
+    print(f"Run directory: {run_directory}")
+
     device = torch.device(
         "mps" if torch.backends.mps.is_available() else "cpu"
     )
@@ -51,7 +56,7 @@ def main():
 
 
     model = LanguageModel(num_tokens).to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=LEARNING_RATE)
 
     
 
@@ -71,8 +76,9 @@ def main():
         loss.backward()
         optimizer.step()
 
-        if (step + 1) % EVAL_INTERVAL == 0:
+        if (step + 1) % EVAL_INTERVAL == 0 or (step + 1) == NUM_STEPS:
             val_loss = evaluate(model, val_inputs, val_targets)
+            save_metrics(run_directory, step + 1, loss.item(), val_loss)
 
             print(
                 f"Step {step + 1}: "
@@ -80,10 +86,10 @@ def main():
                 f"validation loss = {val_loss:.4f}"
             )
 
-    Path("checkpoints").mkdir(exist_ok=True)
-    torch.save(model.state_dict(), "checkpoints/model.pt")
-    save_merge_rules(bytes_to_tokens, "checkpoints/merge_rules.json")
+    torch.save(model.state_dict(), run_directory / "model.pt")
+    save_merge_rules(bytes_to_tokens, run_directory / "merge_rules.json")
+    save_run_summary(run_directory)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit("Start training with: python main.py train [--name NAME]")

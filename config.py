@@ -14,3 +14,8 @@ NUM_STEPS = 5000
 NUM_EVAL_STEPS = 20
 # Run validation and print losses every this many training steps.
 EVAL_INTERVAL = 250
+
+LEARNING_RATE = 3e-4
+
+# What fraction of the data is used for training
+SPLIT_SIZE = 0.9

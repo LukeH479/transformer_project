@@ -7,12 +7,12 @@ from config import CONTEXT_LENGTH, EMBEDDING_DIM, NUM_HEADS, NUM_LAYERS
 
 class AttentionHead(nn.Module):
     # Create query, key, and value projections and the attention scaling and softmax.
-    def __init__(self,head_dim):
+    def __init__(self, head_dim, embedding_dim=EMBEDDING_DIM):
         super().__init__()
 
-        self.query = nn.Linear(EMBEDDING_DIM, head_dim, bias=False)
-        self.key = nn.Linear(EMBEDDING_DIM, head_dim, bias=False)
-        self.value = nn.Linear(EMBEDDING_DIM, head_dim, bias=False)
+        self.query = nn.Linear(embedding_dim, head_dim, bias=False)
+        self.key = nn.Linear(embedding_dim, head_dim, bias=False)
+        self.value = nn.Linear(embedding_dim, head_dim, bias=False)
 
         self.square_root_dimen = head_dim ** 0.5
         self.softmax = nn.Softmax(dim=-1)
@@ -50,20 +50,20 @@ class AttentionHead(nn.Module):
 
 class MultiHeadAttention(nn.Module):
     # Create independent attention heads and a projection to combine their features.
-    def __init__(self):
+    def __init__(self, embedding_dim=EMBEDDING_DIM, num_heads=NUM_HEADS):
         super().__init__()
 
-        if EMBEDDING_DIM % NUM_HEADS != 0:
+        if embedding_dim % num_heads != 0:
             raise ValueError("EMBEDDING_DIM must be divisible by NUM_HEADS")
 
-        head_dim = EMBEDDING_DIM // NUM_HEADS
+        head_dim = embedding_dim // num_heads
 
         self.heads = nn.ModuleList([
-            AttentionHead(head_dim)
-            for _ in range(NUM_HEADS)
+            AttentionHead(head_dim, embedding_dim=embedding_dim)
+            for _ in range(num_heads)
         ])
 
-        self.projection = nn.Linear(EMBEDDING_DIM, EMBEDDING_DIM)
+        self.projection = nn.Linear(embedding_dim, embedding_dim)
 
     # Concatenate head outputs along the feature dimension and project the result.
     def forward(self, x):
@@ -75,18 +75,18 @@ class MultiHeadAttention(nn.Module):
 
 class TransformerBlock(nn.Module):
     # Create attention and feed-forward sublayers, each with its own layer normalization.
-    def __init__(self):
+    def __init__(self, embedding_dim=EMBEDDING_DIM, num_heads=NUM_HEADS):
         super().__init__()
 
-        self.attention_norm = nn.LayerNorm(EMBEDDING_DIM)
-        self.attention = MultiHeadAttention()
+        self.attention_norm = nn.LayerNorm(embedding_dim)
+        self.attention = MultiHeadAttention(embedding_dim=embedding_dim, num_heads=num_heads)
 
         self.feed_forward = nn.Sequential(
-            nn.Linear(EMBEDDING_DIM, EMBEDDING_DIM * 4),
+            nn.Linear(embedding_dim, embedding_dim * 4),
             nn.GELU(),
-            nn.Linear(EMBEDDING_DIM * 4, EMBEDDING_DIM),
+            nn.Linear(embedding_dim * 4, embedding_dim),
         )
-        self.feed_forward_norm = nn.LayerNorm(EMBEDDING_DIM)
+        self.feed_forward_norm = nn.LayerNorm(embedding_dim)
 
     # Apply pre-norm attention and feed-forward transformations with residual additions.
     def forward(self,x):
@@ -97,22 +97,23 @@ class TransformerBlock(nn.Module):
 
 class LanguageModel(nn.Module):
     # Create token and position embeddings, stacked transformer blocks, and the output layers.
-    def __init__(self, vocab_size):
+    def __init__(self, vocab_size, context_length=CONTEXT_LENGTH, embedding_dim=EMBEDDING_DIM,
+                 num_layers=NUM_LAYERS, num_heads=NUM_HEADS):
         super().__init__()
 
-        self.token_embeddings = nn.Embedding(vocab_size, EMBEDDING_DIM)
+        self.token_embeddings = nn.Embedding(vocab_size, embedding_dim)
         self.position_embedding = nn.Embedding(
-            CONTEXT_LENGTH, EMBEDDING_DIM
+            context_length, embedding_dim
         )
 
         self.transformer_blocks = nn.Sequential(*[
-            TransformerBlock()
-            for _ in range(NUM_LAYERS)
+            TransformerBlock(embedding_dim=embedding_dim, num_heads=num_heads)
+            for _ in range(num_layers)
         ])
 
-        self.finalnorm = nn.LayerNorm(EMBEDDING_DIM)
+        self.finalnorm = nn.LayerNorm(embedding_dim)
 
-        self.output_projection = nn.Linear(EMBEDDING_DIM, vocab_size)
+        self.output_projection = nn.Linear(embedding_dim, vocab_size)
 
 
     # Map batched token IDs to next-token logits with shape (batch size, sequence length, vocabulary size).

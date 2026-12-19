@@ -1,27 +1,55 @@
 # Load saved model weights and generate characters from a prompt using temperature-based sampling.
 
+import argparse
+import json
+from pathlib import Path
+
 import torch
 
 from tokenizer import encode_sequence, decode_sequence, load_merge_rules, build_decoder
 from model import LanguageModel
-from config import CONTEXT_LENGTH
+from config import CONTEXT_LENGTH, EMBEDDING_DIM, NUM_LAYERS, NUM_HEADS
 
 
 # Rebuild the vocabulary, load the model, sample new tokens within its context limit, and print text.
-def main():
+def main(run_directory="checkpoints", prompt="Is this a dagger which I see",
+         temperature=0.8, generated_tokens=1000):
+    if not prompt:
+        raise ValueError("Prompt must not be empty")
+    if temperature <= 0:
+        raise ValueError("Temperature must be positive")
+    if generated_tokens < 0:
+        raise ValueError("Output token count must not be negative")
+    run_directory = Path(run_directory)
+
+    config_path = run_directory / "config.json"
+    context_length = CONTEXT_LENGTH
+    embedding_dim = EMBEDDING_DIM
+    num_layers = NUM_LAYERS
+    num_heads = NUM_HEADS
+    if config_path.exists():
+        saved_config = json.loads(config_path.read_text(encoding="utf-8"))
+        context_length = saved_config["CONTEXT_LENGTH"]
+        embedding_dim = saved_config["EMBEDDING_DIM"]
+        num_layers = saved_config["NUM_LAYERS"]
+        num_heads = saved_config["NUM_HEADS"]
+
     device = torch.device(
         "mps" if torch.backends.mps.is_available() else "cpu"
     )
     print(f"Using device: {device}")
 
-    bytes_to_tokens = load_merge_rules("checkpoints/merge_rules.json")
+    bytes_to_tokens = load_merge_rules(run_directory / "merge_rules.json")
     vocabulary = build_decoder(bytes_to_tokens)
     num_tokens = 256 + len(bytes_to_tokens)
     
-    model = LanguageModel(num_tokens)
+    model = LanguageModel(
+        num_tokens, context_length=context_length, embedding_dim=embedding_dim,
+        num_layers=num_layers, num_heads=num_heads,
+    )
 
     weights = torch.load(
-        "checkpoints/model.pt",
+        run_directory / "model.pt",
         map_location="cpu",
         weights_only=True,
     )
@@ -30,7 +58,6 @@ def main():
     model.to(device)
     model.eval()
 
-    prompt = "Is this a dagger which I see"
     output_ids = encode_sequence(prompt,bytes_to_tokens)
 
     output_ids = torch.tensor(
@@ -39,15 +66,13 @@ def main():
         device=device,
     ).unsqueeze(0)
 
-    generated_tokens = 1000
-
     for i in range(generated_tokens):
-        current_prompt = output_ids[:, -CONTEXT_LENGTH:]
+        current_prompt = output_ids[:, -context_length:]
 
         with torch.no_grad():
             logits = model(current_prompt)
             last_logits = logits[:, -1, :]
-            probabilities = torch.softmax(last_logits / 0.8, dim=-1)
+            probabilities = torch.softmax(last_logits / temperature, dim=-1)
 
             next_token = torch.multinomial(
                 probabilities, num_samples=1
@@ -65,4 +90,10 @@ def main():
     print(output_text)
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Generate text from a saved run.")
+    parser.add_argument("--run", default="checkpoints", help="Directory containing model.pt and merge_rules.json")
+    parser.add_argument("--prompt", default="Is this a dagger which I see", help="Starting text")
+    parser.add_argument("--temperature", type=float, default=0.8, help="Sampling temperature (positive)")
+    parser.add_argument("--tokens", type=int, default=500, help="Number of new tokens to generate")
+    args = parser.parse_args()
+    main(args.run, prompt=args.prompt, temperature=args.temperature, generated_tokens=args.tokens)

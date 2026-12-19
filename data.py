@@ -2,7 +2,7 @@
 
 from pathlib import Path
 import torch
-from config import BATCH_SIZE, CONTEXT_LENGTH
+from config import BATCH_SIZE, CONTEXT_LENGTH, SPLIT_SIZE
 from tokenizer import byte_level_bpe, encode_sequence
 
 
@@ -43,7 +43,7 @@ def create_splits(text, bytes_to_tokens):
 
 def get_split_pos(size, type="train_val"):
     if type=="train_val":
-        split = int(size * 0.9)
+        split = int(size * SPLIT_SIZE)
 
     return split
 
