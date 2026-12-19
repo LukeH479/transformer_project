@@ -4,7 +4,7 @@ import torch
 from pathlib import Path
 
 from model import LanguageModel
-from tokenizer import byte_level_bpe, encode_sequence
+from tokenizer import byte_level_bpe, save_merge_rules
 from data import create_splits, sample_batch_from_split, get_split_pos
 
 from config import NUM_STEPS, NUM_EVAL_STEPS, EVAL_INTERVAL
@@ -82,6 +82,7 @@ def main():
 
     Path("checkpoints").mkdir(exist_ok=True)
     torch.save(model.state_dict(), "checkpoints/model.pt")
+    save_merge_rules(bytes_to_tokens, "checkpoints/merge_rules.json")
 
 
 if __name__ == "__main__":

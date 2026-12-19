@@ -1,10 +1,8 @@
 # Load saved model weights and generate characters from a prompt using temperature-based sampling.
 
 import torch
-from pathlib import Path
 
-from tokenizer import byte_level_bpe, encode_sequence, decode_sequence
-from data import get_split_pos
+from tokenizer import encode_sequence, decode_sequence, load_merge_rules
 from model import LanguageModel
 from config import CONTEXT_LENGTH
 
@@ -16,10 +14,9 @@ def main():
     )
     print(f"Using device: {device}")
 
-
-    text = Path("data/raw/shakespeare.txt").read_text(encoding="utf-8")[0:10_000]
-    bytes_to_tokens, num_tokens = byte_level_bpe(text[:get_split_pos(len(text))])
-
+    bytes_to_tokens = load_merge_rules("checkpoints/merge_rules.json")
+    num_tokens = 256 + len(bytes_to_tokens)
+    
     model = LanguageModel(num_tokens)
 
     weights = torch.load(

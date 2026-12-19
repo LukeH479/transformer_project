@@ -2,6 +2,8 @@
 
 BATCH_SIZE = 32
 CONTEXT_LENGTH = 256
+# Maximum tokenizer vocabulary, including the 256 base byte tokens.
+VOCAB_SIZE = 1024
 EMBEDDING_DIM = 128
 NUM_HEADS = 4
 NUM_LAYERS = 4
