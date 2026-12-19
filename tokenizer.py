@@ -172,51 +172,91 @@ def byte_level_bpe(training_text, vocab_size=VOCAB_SIZE):
 
 
 
-# Convert text to token IDs; characters outside the vocabulary raise a KeyError.
+# Convert UTF-8 bytes to token IDs using rules learned by byte_level_bpe.
 def encode_sequence(text, byte_mapping):
     if text == "":
         return []
 
     tokenised_sequence = list(text.encode("utf-8"))
 
-    for mapping in byte_mapping:
-        new_sequence = []
-        skip_next = False
-        for j,(left_token, right_token) in enumerate(pairwise(tokenised_sequence)):
-            if skip_next: 
-                skip_next = False
+    # Training allocates increasing token IDs, so smaller IDs mean earlier rules.
+    # For the same rule, smaller positions merge first to handle overlaps.
+    pair_heap = []
+    for left_index, (left_token, right_token) in enumerate(pairwise(tokenised_sequence)):
+        pair = (left_token, right_token)
+        next_token_id = byte_mapping.get(pair)
+        if next_token_id is not None:
+            pair_heap.append((next_token_id, left_index, pair))
+    heapq.heapify(pair_heap)
+
+    # Keep stable array positions, just as in byte_level_bpe.
+    active = [True for _ in range(len(tokenised_sequence))]
+    previous_pos = [i for i in range(len(tokenised_sequence)-1)]
+    previous_pos.insert(0,None)
+    next_pos = [i+1 for i in range(len(tokenised_sequence)-1)]
+    next_pos.append(None)
+
+    while pair_heap:
+        token_id, left_index, best_pair = heapq.heappop(pair_heap)
+
+        # Neighbouring merges can leave outdated occurrences in the heap.
+        if not active[left_index]:
+            continue
+        right_index = next_pos[left_index]
+        if right_index is None or not active[right_index]:
+            continue
+        if (tokenised_sequence[left_index], tokenised_sequence[right_index]) != best_pair:
+            continue
+
+        # Keep the merged token at the left slot and bypass the right slot.
+        tokenised_sequence[left_index] = token_id
+        active[right_index] = False
+        following_index = next_pos[right_index]
+        next_pos[left_index] = following_index
+        if following_index is not None:
+            previous_pos[following_index] = left_index
+        previous_pos[right_index] = None
+        next_pos[right_index] = None
+
+        # L -> A -> B -> R became L -> M -> R. Only L-M and M-R are new.
+        pre_left_pos = previous_pos[left_index]
+        for pair_left_index in (pre_left_pos, left_index):
+            if pair_left_index is None:
                 continue
+            pair_right_index = next_pos[pair_left_index]
+            if pair_right_index is None:
+                continue
+            pair = (
+                tokenised_sequence[pair_left_index],
+                tokenised_sequence[pair_right_index],
+            )
+            token_id = byte_mapping.get(pair)
+            if token_id is not None:
+                heapq.heappush(pair_heap,(token_id, pair_left_index, pair))
 
-            if mapping[0] == left_token and mapping[1] == right_token:
-                new_sequence.append(byte_mapping[mapping])
-                skip_next = True
-            else:
-                new_sequence.append(left_token)
-
-        if not skip_next:
-            new_sequence.append(tokenised_sequence[-1])
-
-        tokenised_sequence = new_sequence
-
-    return tokenised_sequence
+    return [
+        token for index, token in enumerate(tokenised_sequence)
+        if active[index]
+    ]
 
 
 
 
 
-# Convert token IDs back to a string using the reverse vocabulary mapping.
-def decode_sequence(tokens, byte_mapping):
-    for key, value in reversed(list(byte_mapping.items())):
-        new_token_sequence = []
-        for token in tokens:
-            if value == token:
-                new_token_sequence.extend([key[0],key[1]])
-            else:
-                new_token_sequence.append(token)
+def build_decoder(merge_rules):
+    vocabulary = {i: bytes([i]) for i in range(256)}
 
-        tokens = new_token_sequence
+    # Rules are stored in learning order, so their components already exist.
+    for (left, right), token_id in merge_rules.items():
+        vocabulary[token_id] = vocabulary[left] + vocabulary[right]
 
-    return bytes(tokens).decode("utf-8",errors="replace")
+    return vocabulary
+
+
+def decode_sequence(tokens, vocabulary):
+    return b"".join(vocabulary[token] for token in tokens).decode(
+        "utf-8", errors="replace"
+    )
 
     
 
@@ -229,7 +269,7 @@ def tokenize():
     # Reuse the learned rules on new text, including an unseen character.
     text = "hello café!"
     tokens = encode_sequence(text, merge_rules)
-    decoded_text = decode_sequence(tokens, merge_rules)
+    decoded_text = decode_sequence(tokens, build_decoder(merge_rules))
 
     print("Merge rules:", merge_rules)
     print("Original:", text)

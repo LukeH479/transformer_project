@@ -2,7 +2,7 @@
 
 import torch
 
-from tokenizer import encode_sequence, decode_sequence, load_merge_rules
+from tokenizer import encode_sequence, decode_sequence, load_merge_rules, build_decoder
 from model import LanguageModel
 from config import CONTEXT_LENGTH
 
@@ -15,6 +15,7 @@ def main():
     print(f"Using device: {device}")
 
     bytes_to_tokens = load_merge_rules("checkpoints/merge_rules.json")
+    vocabulary = build_decoder(bytes_to_tokens)
     num_tokens = 256 + len(bytes_to_tokens)
     
     model = LanguageModel(num_tokens)
@@ -58,7 +59,7 @@ def main():
 
     output_text = decode_sequence(
         output_ids[0].tolist(),
-        bytes_to_tokens,
+        vocabulary,
     )
 
     print(output_text)

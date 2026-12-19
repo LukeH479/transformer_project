@@ -43,7 +43,7 @@ def main():
     print(f"Using device: {device}")
 
 
-    text = Path("data/raw/shakespeare.txt").read_text(encoding="utf-8")[0:10_000]
+    text = Path("data/raw/shakespeare.txt").read_text(encoding="utf-8")
     bytes_to_tokens, num_tokens = byte_level_bpe(text[:get_split_pos(len(text))])
     
 
