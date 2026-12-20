@@ -17,6 +17,8 @@ NUM_EVAL_STEPS = 5
 EVAL_INTERVAL = 10
 
 PEAK_LEARNING_RATE = 3e-4
+# Maximum combined gradient norm before each optimizer update.
+GRAD_CLIP_NORM = 1.0
 # Optimizer updates spent increasing the learning rate; 0 skips warmup.
 # It is the percentage of total steps used
 WARMUP_STEPS = 5

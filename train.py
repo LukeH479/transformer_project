@@ -9,7 +9,7 @@ from tokenizer import byte_level_bpe, save_merge_rules, load_merge_rules
 from data import create_splits, sample_batch_from_split, get_split_pos
 from experiment import create_run_directory, save_config, save_metrics, save_run_summary, save_run_stats
 
-from config import NUM_STEPS, NUM_EVAL_STEPS, EVAL_INTERVAL, PEAK_LEARNING_RATE, TRAIN_SEED, VALIDATION_SEED, WARMUP_STEPS, EMBEDDING_DIM, NUM_HEADS, NUM_LAYERS, CONTEXT_LENGTH
+from config import NUM_STEPS, NUM_EVAL_STEPS, EVAL_INTERVAL, PEAK_LEARNING_RATE, TRAIN_SEED, VALIDATION_SEED, WARMUP_STEPS, EMBEDDING_DIM, NUM_HEADS, NUM_LAYERS, CONTEXT_LENGTH, GRAD_CLIP_NORM
 
 
 # Average loss over sampled batches without gradients, then restore training mode.
@@ -44,15 +44,17 @@ def evaluate(model, inputs, targets, num_batches = NUM_EVAL_STEPS, context_lengt
 def main(run_id, record_summary=True, tokenizer_path=None, num_steps=NUM_STEPS,
          peak_learning_rate=PEAK_LEARNING_RATE, train_seed=TRAIN_SEED, warmup_steps=WARMUP_STEPS,
          embedding_dim=EMBEDDING_DIM, num_heads=NUM_HEADS, num_layers=NUM_LAYERS,
-         context_length=CONTEXT_LENGTH):
+         context_length=CONTEXT_LENGTH, grad_clip_norm=GRAD_CLIP_NORM, restart_from=None):
     if embedding_dim <= 0 or embedding_dim % num_heads != 0:
         raise ValueError(f"embedding_dim must be positive and divisible by num_heads ({num_heads})")
     # Repeat model initialization and training batch sampling.
     torch.manual_seed(train_seed)
+    training_generator = torch.Generator().manual_seed(train_seed)
     run_directory = create_run_directory(run_id)
     save_config(run_directory, num_steps=num_steps, peak_learning_rate=peak_learning_rate,
                 train_seed=train_seed, warmup_steps=warmup_steps, embedding_dim=embedding_dim,
-                num_heads=num_heads, num_layers=num_layers, context_length=context_length)
+                num_heads=num_heads, num_layers=num_layers, context_length=context_length,
+                grad_clip_norm=grad_clip_norm, restart_from=restart_from)
     print(f"Run directory: {run_directory}")
 
     device = torch.device(
@@ -81,6 +83,22 @@ def main(run_id, record_summary=True, tokenizer_path=None, num_steps=NUM_STEPS,
     save_run_stats(run_directory, parameter_count)
     optimizer = torch.optim.AdamW(model.parameters(), lr=peak_learning_rate)
 
+    if restart_from is not None:
+        previous_run = Path(restart_from)
+        model.load_state_dict(torch.load(
+            previous_run / "model.pt", map_location="cpu", weights_only=True,
+        ))
+        optimizer.load_state_dict(torch.load(
+            previous_run / "optimizer.pt", map_location="cpu", weights_only=True,
+        ))
+        training_generator.set_state(torch.load(
+            previous_run / "sampling_state.pt", map_location="cpu", weights_only=True,
+        ))
+        # Start a fresh schedule while keeping AdamW's accumulated state.
+        for group in optimizer.param_groups:
+            group["lr"] = peak_learning_rate
+            group["initial_lr"] = peak_learning_rate
+
     # Optionally warm up from 10% of the peak rate, then decay back towards 10%.
     decay = torch.optim.lr_scheduler.CosineAnnealingLR(
         optimizer, T_max=num_steps - warmup_steps, eta_min=peak_learning_rate * 0.1
@@ -104,7 +122,8 @@ def main(run_id, record_summary=True, tokenizer_path=None, num_steps=NUM_STEPS,
         torch.mps.synchronize()
     training_start = perf_counter()
     for step in range(num_steps):
-        X, y = sample_batch_from_split(train_inputs, train_targets, context_length=context_length)
+        X, y = sample_batch_from_split(train_inputs, train_targets, generator=training_generator,
+                                       context_length=context_length)
         X = X.to(device)
         y = y.to(device)
 
@@ -115,6 +134,7 @@ def main(run_id, record_summary=True, tokenizer_path=None, num_steps=NUM_STEPS,
             y.reshape(-1),
         )
         loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=grad_clip_norm)
         optimizer.step()
         scheduler.step()
         training_tokens_processed += X.numel()
@@ -140,6 +160,8 @@ def main(run_id, record_summary=True, tokenizer_path=None, num_steps=NUM_STEPS,
     save_run_stats(run_directory, parameter_count, training_tokens_processed,
                    training_duration_seconds)
     torch.save(model.state_dict(), run_directory / "model.pt")
+    torch.save(optimizer.state_dict(), run_directory / "optimizer.pt")
+    torch.save(training_generator.get_state(), run_directory / "sampling_state.pt")
     save_merge_rules(bytes_to_tokens, run_directory / "merge_rules.json")
     if record_summary:
         save_run_summary(run_directory)

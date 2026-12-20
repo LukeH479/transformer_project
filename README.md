@@ -1,3 +1,5 @@
+## This is outdated, will implement when v2 is complete
+
 # Transformer — First Version (v1)
 
 A personal learning project building a small, decoder-only transformer language model in PyTorch. This first version implements the path from raw text to training and character-by-character generation, with attention and transformer blocks written explicitly rather than using PyTorch's built-in transformer layers.

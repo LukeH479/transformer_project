@@ -40,8 +40,9 @@ def create_run_directory(run_id):
 def save_config(run_directory, num_steps=config.NUM_STEPS, peak_learning_rate=config.PEAK_LEARNING_RATE,
                 train_seed=config.TRAIN_SEED, warmup_steps=config.WARMUP_STEPS,
                 embedding_dim=config.EMBEDDING_DIM, num_heads=config.NUM_HEADS,
-                num_layers=config.NUM_LAYERS, context_length=config.CONTEXT_LENGTH):
-    # Save the existing uppercase settings without adding any extra fields.
+                num_layers=config.NUM_LAYERS, context_length=config.CONTEXT_LENGTH,
+                grad_clip_norm=config.GRAD_CLIP_NORM, restart_from=None):
+    # Save the effective settings and the source run, if training continues one.
     settings = {
         name: value for name, value in vars(config).items()
         if name.isupper()
@@ -54,6 +55,8 @@ def save_config(run_directory, num_steps=config.NUM_STEPS, peak_learning_rate=co
     settings["NUM_HEADS"] = num_heads
     settings["NUM_LAYERS"] = num_layers
     settings["CONTEXT_LENGTH"] = context_length
+    settings["GRAD_CLIP_NORM"] = grad_clip_norm
+    settings["restart_from"] = str(restart_from) if restart_from is not None else None
     (run_directory / "config.json").write_text(
         json.dumps(settings, indent=4) + "\n", encoding="utf-8"
     )
