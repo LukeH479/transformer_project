@@ -9,12 +9,12 @@ from tokenizer import byte_level_bpe, save_merge_rules, load_merge_rules
 from data import create_splits, sample_batch_from_split, get_split_pos
 from experiment import create_run_directory, save_config, save_metrics, save_run_summary, save_run_stats
 
-from config import NUM_STEPS, NUM_EVAL_STEPS, EVAL_INTERVAL, LEARNING_RATE, TRAIN_SEED, VALIDATION_SEED
+from config import NUM_STEPS, NUM_EVAL_STEPS, EVAL_INTERVAL, PEAK_LEARNING_RATE, TRAIN_SEED, VALIDATION_SEED, WARMUP_STEPS, EMBEDDING_DIM, NUM_HEADS, NUM_LAYERS, CONTEXT_LENGTH
 
 
 # Average loss over sampled batches without gradients, then restore training mode.
 @torch.no_grad()
-def evaluate(model, inputs, targets, num_batches = NUM_EVAL_STEPS):
+def evaluate(model, inputs, targets, num_batches = NUM_EVAL_STEPS, context_length=CONTEXT_LENGTH):
     # Restart a separate random sequence so every evaluation uses the same batches.
     validation_generator = torch.Generator().manual_seed(VALIDATION_SEED)
     device = next(model.parameters()).device
@@ -22,7 +22,8 @@ def evaluate(model, inputs, targets, num_batches = NUM_EVAL_STEPS):
     losses = []
 
     for _ in range(num_batches):
-        X, y = sample_batch_from_split(inputs, targets, generator=validation_generator)
+        X, y = sample_batch_from_split(inputs, targets, generator=validation_generator,
+                                       context_length=context_length)
         X = X.to(device)
         y = y.to(device)
 
@@ -41,11 +42,17 @@ def evaluate(model, inputs, targets, num_batches = NUM_EVAL_STEPS):
 
 # Prepare data and the device, train with AdamW, report losses, and save the final weights.
 def main(run_id, record_summary=True, tokenizer_path=None, num_steps=NUM_STEPS,
-         learning_rate=LEARNING_RATE, train_seed=TRAIN_SEED):
+         peak_learning_rate=PEAK_LEARNING_RATE, train_seed=TRAIN_SEED, warmup_steps=WARMUP_STEPS,
+         embedding_dim=EMBEDDING_DIM, num_heads=NUM_HEADS, num_layers=NUM_LAYERS,
+         context_length=CONTEXT_LENGTH):
+    if embedding_dim <= 0 or embedding_dim % num_heads != 0:
+        raise ValueError(f"embedding_dim must be positive and divisible by num_heads ({num_heads})")
     # Repeat model initialization and training batch sampling.
     torch.manual_seed(train_seed)
     run_directory = create_run_directory(run_id)
-    save_config(run_directory, num_steps=num_steps, learning_rate=learning_rate, train_seed=train_seed)
+    save_config(run_directory, num_steps=num_steps, peak_learning_rate=peak_learning_rate,
+                train_seed=train_seed, warmup_steps=warmup_steps, embedding_dim=embedding_dim,
+                num_heads=num_heads, num_layers=num_layers, context_length=context_length)
     print(f"Run directory: {run_directory}")
 
     device = torch.device(
@@ -68,12 +75,24 @@ def main(run_id, record_summary=True, tokenizer_path=None, num_steps=NUM_STEPS,
     train_inputs, train_targets, val_inputs, val_targets = create_splits(text,bytes_to_tokens)
 
 
-    model = LanguageModel(num_tokens).to(device)
+    model = LanguageModel(num_tokens, embedding_dim=embedding_dim, num_heads=num_heads,
+                          num_layers=num_layers, context_length=context_length).to(device)
     parameter_count = sum(parameter.numel() for parameter in model.parameters())
     save_run_stats(run_directory, parameter_count)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=peak_learning_rate)
 
-    
+    # Optionally warm up from 10% of the peak rate, then decay back towards 10%.
+    decay = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimizer, T_max=num_steps - warmup_steps, eta_min=peak_learning_rate * 0.1
+    )
+    scheduler = decay
+    if warmup_steps > 0:
+        warmup = torch.optim.lr_scheduler.LinearLR(
+            optimizer, start_factor=0.1, total_iters=warmup_steps
+        )
+        scheduler = torch.optim.lr_scheduler.SequentialLR(
+            optimizer, schedulers=[warmup, decay], milestones=[warmup_steps]
+        )
 
     model.train()
 
@@ -85,7 +104,7 @@ def main(run_id, record_summary=True, tokenizer_path=None, num_steps=NUM_STEPS,
         torch.mps.synchronize()
     training_start = perf_counter()
     for step in range(num_steps):
-        X, y = sample_batch_from_split(train_inputs, train_targets)
+        X, y = sample_batch_from_split(train_inputs, train_targets, context_length=context_length)
         X = X.to(device)
         y = y.to(device)
 
@@ -97,13 +116,14 @@ def main(run_id, record_summary=True, tokenizer_path=None, num_steps=NUM_STEPS,
         )
         loss.backward()
         optimizer.step()
+        scheduler.step()
         training_tokens_processed += X.numel()
         train_loss_sum += loss.item()
         train_batch_count += 1
 
         if (step + 1) % EVAL_INTERVAL == 0 or (step + 1) == num_steps:
             train_loss = train_loss_sum / train_batch_count
-            val_loss = evaluate(model, val_inputs, val_targets)
+            val_loss = evaluate(model, val_inputs, val_targets, context_length=context_length)
             save_metrics(run_directory, step + 1, train_loss, val_loss)
 
             print(

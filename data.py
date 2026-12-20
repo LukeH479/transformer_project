@@ -7,21 +7,22 @@ from tokenizer import byte_level_bpe, encode_sequence
 
 
 # Sample aligned input and target chunks with shape (batch size, context length).
-def sample_batch_from_split(input_data, target_data, num=BATCH_SIZE, generator=None):
+def sample_batch_from_split(input_data, target_data, num=BATCH_SIZE, generator=None,
+                            context_length=CONTEXT_LENGTH):
     starts = torch.randint(
         low=0,
-        high=len(input_data) - CONTEXT_LENGTH + 1,
+        high=len(input_data) - context_length + 1,
         size=(num,),
         generator=generator,
     )
 
     X = torch.stack([
-        input_data[i : i + CONTEXT_LENGTH]
+        input_data[i : i + context_length]
         for i in starts
     ])
 
     y = torch.stack([
-        target_data[i : i + CONTEXT_LENGTH]
+        target_data[i : i + context_length]
         for i in starts
     ])
 

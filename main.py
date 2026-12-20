@@ -2,7 +2,7 @@ import argparse
 import math
 from pathlib import Path
 
-from config import NUM_STEPS, LEARNING_RATE, TRAIN_SEED
+from config import NUM_STEPS, PEAK_LEARNING_RATE, TRAIN_SEED, WARMUP_STEPS, EMBEDDING_DIM, NUM_HEADS, NUM_LAYERS, CONTEXT_LENGTH
 from experiment import get_next_run_id
 from generate import main as generate
 from train import main as train
@@ -16,10 +16,20 @@ def main():
     train_parser.add_argument("--no-summary", action="store_true", help="Skip adding this run to runs.csv")
     train_parser.add_argument("--num-steps", type=int, default=NUM_STEPS,
                               help="Number of training steps (default: config.NUM_STEPS)")
-    train_parser.add_argument("--learning-rate", type=float, default=LEARNING_RATE,
-                              help="Optimizer learning rate (default: config.LEARNING_RATE)")
+    train_parser.add_argument("--peak-learning-rate", type=float, default=PEAK_LEARNING_RATE,
+                              help="Peak learning rate (default: config.PEAK_LEARNING_RATE)")
+    train_parser.add_argument("--warmup-steps", type=int, default=WARMUP_STEPS,
+                              help="Warmup steps; 0 skips warmup (default: config.WARMUP_STEPS)")
     train_parser.add_argument("--train-seed", type=int, default=TRAIN_SEED,
                               help="Model initialization and training sampling seed (default: config.TRAIN_SEED)")
+    train_parser.add_argument("--embedding-dim", type=int, default=EMBEDDING_DIM,
+                              help="Token embedding width (default: config.EMBEDDING_DIM)")
+    train_parser.add_argument("--num-heads", type=int, default=NUM_HEADS,
+                              help="Attention heads per block (default: config.NUM_HEADS)")
+    train_parser.add_argument("--num-layers", type=int, default=NUM_LAYERS,
+                              help="Number of transformer blocks (default: config.NUM_LAYERS)")
+    train_parser.add_argument("--context-length", type=int, default=CONTEXT_LENGTH,
+                              help="Maximum tokens per sequence (default: config.CONTEXT_LENGTH)")
     tokenizer_options = train_parser.add_mutually_exclusive_group()
     tokenizer_options.add_argument("--tokenizer", default="tokenizers/shakespeare.json",
                                    help="Saved tokenizer to reuse (default: tokenizers/shakespeare.json)")
@@ -43,7 +53,10 @@ def main():
         if args.name:
             folder_name += f"_{args.name}"
         train(folder_name, record_summary=not args.no_summary, tokenizer_path=tokenizer_path,
-              num_steps=args.num_steps, learning_rate=args.learning_rate, train_seed=args.train_seed)
+              num_steps=args.num_steps, peak_learning_rate=args.peak_learning_rate,
+              train_seed=args.train_seed, warmup_steps=args.warmup_steps,
+              embedding_dim=args.embedding_dim, num_heads=args.num_heads,
+              num_layers=args.num_layers, context_length=args.context_length)
         run_directory = Path("runs") / folder_name
         generate(run_directory, generated_tokens=500,
                  output_path=run_directory / "sample.txt")

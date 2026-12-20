@@ -37,16 +37,23 @@ def create_run_directory(run_id):
     return run_directory
 
 
-def save_config(run_directory, num_steps=config.NUM_STEPS, learning_rate=config.LEARNING_RATE,
-                train_seed=config.TRAIN_SEED):
+def save_config(run_directory, num_steps=config.NUM_STEPS, peak_learning_rate=config.PEAK_LEARNING_RATE,
+                train_seed=config.TRAIN_SEED, warmup_steps=config.WARMUP_STEPS,
+                embedding_dim=config.EMBEDDING_DIM, num_heads=config.NUM_HEADS,
+                num_layers=config.NUM_LAYERS, context_length=config.CONTEXT_LENGTH):
     # Save the existing uppercase settings without adding any extra fields.
     settings = {
         name: value for name, value in vars(config).items()
         if name.isupper()
     }
     settings["NUM_STEPS"] = num_steps
-    settings["LEARNING_RATE"] = learning_rate
+    settings["PEAK_LEARNING_RATE"] = peak_learning_rate
+    settings["WARMUP_STEPS"] = warmup_steps
     settings["TRAIN_SEED"] = train_seed
+    settings["EMBEDDING_DIM"] = embedding_dim
+    settings["NUM_HEADS"] = num_heads
+    settings["NUM_LAYERS"] = num_layers
+    settings["CONTEXT_LENGTH"] = context_length
     (run_directory / "config.json").write_text(
         json.dumps(settings, indent=4) + "\n", encoding="utf-8"
     )
