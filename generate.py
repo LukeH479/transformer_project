@@ -8,12 +8,12 @@ import torch
 
 from tokenizer import encode_sequence, decode_sequence, load_merge_rules, build_decoder
 from model import LanguageModel
-from config import CONTEXT_LENGTH, EMBEDDING_DIM, NUM_LAYERS, NUM_HEADS
+from config import CONTEXT_LENGTH, EMBEDDING_DIM, NUM_LAYERS, NUM_HEADS, GENERATION_SEED
 
 
 # Rebuild the vocabulary, load the model, sample new tokens within its context limit, and print text.
 def main(run_directory="checkpoints", prompt="Is this a dagger which I see",
-         temperature=0.8, generated_tokens=1000):
+         temperature=0.8, generated_tokens=1000, output_path=None):
     if not prompt:
         raise ValueError("Prompt must not be empty")
     if temperature <= 0:
@@ -27,12 +27,14 @@ def main(run_directory="checkpoints", prompt="Is this a dagger which I see",
     embedding_dim = EMBEDDING_DIM
     num_layers = NUM_LAYERS
     num_heads = NUM_HEADS
+    generation_seed = GENERATION_SEED
     if config_path.exists():
         saved_config = json.loads(config_path.read_text(encoding="utf-8"))
         context_length = saved_config["CONTEXT_LENGTH"]
         embedding_dim = saved_config["EMBEDDING_DIM"]
         num_layers = saved_config["NUM_LAYERS"]
         num_heads = saved_config["NUM_HEADS"]
+        generation_seed = saved_config.get("GENERATION_SEED", GENERATION_SEED)
 
     device = torch.device(
         "mps" if torch.backends.mps.is_available() else "cpu"
@@ -57,6 +59,11 @@ def main(run_directory="checkpoints", prompt="Is this a dagger which I see",
 
     model.to(device)
     model.eval()
+
+    # Reset after model construction so only token sampling uses this sequence.
+    torch.manual_seed(generation_seed)
+    if device.type == "mps":
+        torch.mps.manual_seed(generation_seed)
 
     output_ids = encode_sequence(prompt,bytes_to_tokens)
 
@@ -88,6 +95,8 @@ def main(run_directory="checkpoints", prompt="Is this a dagger which I see",
     )
 
     print(output_text)
+    if output_path is not None:
+        Path(output_path).write_text(output_text, encoding="utf-8")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Generate text from a saved run.")

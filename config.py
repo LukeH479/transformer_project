@@ -19,3 +19,10 @@ LEARNING_RATE = 3e-4
 
 # What fraction of the data is used for training
 SPLIT_SIZE = 0.9
+
+# Model initialization and training batch sampling.
+TRAIN_SEED = 0
+# Keep fixed when comparing runs so validation selects the same batches.
+VALIDATION_SEED = 0
+# Keep fixed for repeatable generated samples.
+GENERATION_SEED = 0

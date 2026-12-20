@@ -37,14 +37,30 @@ def create_run_directory(run_id):
     return run_directory
 
 
-def save_config(run_directory):
+def save_config(run_directory, num_steps=config.NUM_STEPS, learning_rate=config.LEARNING_RATE,
+                train_seed=config.TRAIN_SEED):
     # Save the existing uppercase settings without adding any extra fields.
     settings = {
         name: value for name, value in vars(config).items()
         if name.isupper()
     }
+    settings["NUM_STEPS"] = num_steps
+    settings["LEARNING_RATE"] = learning_rate
+    settings["TRAIN_SEED"] = train_seed
     (run_directory / "config.json").write_text(
         json.dumps(settings, indent=4) + "\n", encoding="utf-8"
+    )
+
+
+def save_run_stats(run_directory, parameter_count, training_tokens_processed=0,
+                   training_duration_seconds=None):
+    stats = {
+        "parameter_count": parameter_count,
+        "training_tokens_processed": training_tokens_processed,
+        "training_duration_seconds": training_duration_seconds,
+    }
+    (run_directory / "run_stats.json").write_text(
+        json.dumps(stats, indent=4) + "\n", encoding="utf-8"
     )
 
 
@@ -58,8 +74,7 @@ def save_metrics(run_directory, step, train_loss, validation_loss):
         writer.writerow([step, train_loss, validation_loss])
 
 
-def update_summary_columns(config_path, summary_path="runs.csv"):
-    settings = json.loads(Path(config_path).read_text(encoding="utf-8"))
+def update_summary_columns(settings, summary_path="runs.csv"):
     summary_path = Path(summary_path)
     with summary_path.open(newline="", encoding="utf-8") as file:
         reader = csv.DictReader(file)
@@ -97,6 +112,9 @@ def update_summary_columns(config_path, summary_path="runs.csv"):
 
 def save_run_summary(run_directory, summary_path="runs.csv"):
     settings = json.loads((run_directory / "config.json").read_text(encoding="utf-8"))
+    stats_path = run_directory / "run_stats.json"
+    if stats_path.exists():
+        settings.update(json.loads(stats_path.read_text(encoding="utf-8")))
     with (run_directory / "metrics.csv").open(newline="", encoding="utf-8") as file:
         final_metrics = None
         for row in csv.DictReader(file):
@@ -104,8 +122,8 @@ def save_run_summary(run_directory, summary_path="runs.csv"):
     if final_metrics is None or int(final_metrics["step"]) != settings["NUM_STEPS"]:
         raise ValueError("The run must have final-step metrics before recording its summary")
 
-    # Add missing configuration columns before reading the header for this row.
-    update_summary_columns(run_directory / "config.json", summary_path)
+    # Add missing configuration and stats columns before reading the header for this row.
+    update_summary_columns(settings, summary_path)
     summary_path = Path(summary_path)
     with summary_path.open(newline="", encoding="utf-8") as file:
         columns = next(csv.reader(file), None)

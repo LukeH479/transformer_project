@@ -1,6 +1,8 @@
 import argparse
+import math
 from pathlib import Path
 
+from config import NUM_STEPS, LEARNING_RATE, TRAIN_SEED
 from experiment import get_next_run_id
 from generate import main as generate
 from train import main as train
@@ -12,6 +14,12 @@ def main():
     train_parser = commands.add_parser("train", help="Train a model using config.py")
     train_parser.add_argument("--name", help="Optional description appended to the sequential run number")
     train_parser.add_argument("--no-summary", action="store_true", help="Skip adding this run to runs.csv")
+    train_parser.add_argument("--num-steps", type=int, default=NUM_STEPS,
+                              help="Number of training steps (default: config.NUM_STEPS)")
+    train_parser.add_argument("--learning-rate", type=float, default=LEARNING_RATE,
+                              help="Optimizer learning rate (default: config.LEARNING_RATE)")
+    train_parser.add_argument("--train-seed", type=int, default=TRAIN_SEED,
+                              help="Model initialization and training sampling seed (default: config.TRAIN_SEED)")
     tokenizer_options = train_parser.add_mutually_exclusive_group()
     tokenizer_options.add_argument("--tokenizer", default="tokenizers/shakespeare.json",
                                    help="Saved tokenizer to reuse (default: tokenizers/shakespeare.json)")
@@ -34,7 +42,11 @@ def main():
         folder_name = f"{run_id:03d}"
         if args.name:
             folder_name += f"_{args.name}"
-        train(folder_name, record_summary=not args.no_summary, tokenizer_path=tokenizer_path)
+        train(folder_name, record_summary=not args.no_summary, tokenizer_path=tokenizer_path,
+              num_steps=args.num_steps, learning_rate=args.learning_rate, train_seed=args.train_seed)
+        run_directory = Path("runs") / folder_name
+        generate(run_directory, generated_tokens=500,
+                 output_path=run_directory / "sample.txt")
     elif args.command == "generate":
         generate(args.run, prompt=args.prompt, temperature=args.temperature, generated_tokens=args.tokens)
 
