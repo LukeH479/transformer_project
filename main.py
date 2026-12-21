@@ -6,16 +6,16 @@ import json
 import math
 from pathlib import Path
 
-from config import NUM_STEPS, PEAK_LEARNING_RATE, TRAIN_SEED, WARMUP_PERCENT, EMBEDDING_DIM, NUM_HEADS, NUM_LAYERS, CONTEXT_LENGTH, GRAD_CLIP_NORM, PATIENCE
-from experiment import get_next_run_id
-from generate import main as generate
-from train import main as train
+from transformer.config import NUM_STEPS, PEAK_LEARNING_RATE, TRAIN_SEED, WARMUP_PERCENT, EMBEDDING_DIM, NUM_HEADS, NUM_LAYERS, CONTEXT_LENGTH, GRAD_CLIP_NORM, PATIENCE
+from transformer.experiment import get_next_run_id
+from transformer.generate import main as generate
+from transformer.train import main as train
 
 
 def main():
     parser = argparse.ArgumentParser(description="Transformer command-line interface.")
     commands = parser.add_subparsers(dest="command", required=True)
-    train_parser = commands.add_parser("train", help="Train a model using config.py")
+    train_parser = commands.add_parser("train", help="Train a model using transformer/config.py")
     train_parser.add_argument("--name", help="Optional description appended to the sequential run number")
     train_parser.add_argument("--comment", default="", help="Purpose or hypothesis of this training run")
     train_parser.add_argument("--restart-from", help="Previous run directory")

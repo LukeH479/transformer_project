@@ -6,9 +6,9 @@ from pathlib import Path
 
 import torch
 
-from tokenizer import encode_sequence, decode_sequence, load_merge_rules, build_decoder
-from model import LanguageModel
-from config import CONTEXT_LENGTH, EMBEDDING_DIM, NUM_LAYERS, NUM_HEADS, GENERATION_SEED
+from transformer.tokenizer import encode_sequence, decode_sequence, load_merge_rules, build_decoder
+from transformer.model import LanguageModel
+from transformer.config import CONTEXT_LENGTH, EMBEDDING_DIM, NUM_LAYERS, NUM_HEADS, GENERATION_SEED
 
 
 # Reconstruct the saved architecture and load its best checkpoint for evaluation.

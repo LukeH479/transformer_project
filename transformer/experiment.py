@@ -10,7 +10,7 @@ import json
 import re
 import subprocess
 
-import config
+from transformer import config
 
 
 # Return one more than the highest numeric ID found in runs.csv or existing run folders.
@@ -89,7 +89,7 @@ def save_run_metadata(run_directory, text, dataset_path, merge_rules,
     ]
     tokenizer_json = json.dumps(tokenizer_rules, separators=(",", ":"))
     code = {"git_commit": None, "has_uncommitted_changes": None}
-    project_directory = Path(__file__).resolve().parent
+    project_directory = Path(__file__).resolve().parent.parent
     try:
         commit = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=project_directory,

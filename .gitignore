@@ -6,6 +6,6 @@ checkpoints/
 runs/
 tuning/
 .DS_Store
-development_notes.txt
-plan.md
+docs/development_notes.txt
+docs/plan.md
 AGENTS.md

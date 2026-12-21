@@ -12,7 +12,7 @@ from collections import defaultdict
 import json
 import heapq
 
-from config import VOCAB_SIZE
+from transformer.config import VOCAB_SIZE
 
 # Training helper: add or remove one adjacent-pair occurrence and update its count
 # and heap priority in place. Positions identify the pair's left token.

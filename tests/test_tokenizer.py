@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from tokenizer import byte_level_bpe, build_decoder, decode_sequence, encode_sequence
+from transformer.tokenizer import byte_level_bpe, build_decoder, decode_sequence, encode_sequence
 
 
 def reference_encode(text, merge_rules):

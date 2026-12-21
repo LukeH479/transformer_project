@@ -3,7 +3,7 @@
 import torch
 from torch import nn
 
-from config import CONTEXT_LENGTH, EMBEDDING_DIM, NUM_HEADS, NUM_LAYERS
+from transformer.config import CONTEXT_LENGTH, EMBEDDING_DIM, NUM_HEADS, NUM_LAYERS
 
 class AttentionHead(nn.Module):
     # Create query, key, and value projections and the attention scaling and softmax.

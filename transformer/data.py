@@ -2,8 +2,8 @@
 
 from pathlib import Path
 import torch
-from config import BATCH_SIZE, CONTEXT_LENGTH, SPLIT_SIZE
-from tokenizer import byte_level_bpe, encode_sequence
+from transformer.config import BATCH_SIZE, CONTEXT_LENGTH, SPLIT_SIZE
+from transformer.tokenizer import byte_level_bpe, encode_sequence
 
 
 # Sample aligned input and target chunks with shape (batch size, context length).

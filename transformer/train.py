@@ -4,12 +4,12 @@ import torch
 from pathlib import Path
 from time import perf_counter
 
-from model import LanguageModel
-from tokenizer import byte_level_bpe, save_merge_rules, load_merge_rules
-from data import create_splits, sample_batch_from_split, get_split_pos
-from experiment import create_run_directory, save_config, save_metrics, save_run_summary, save_run_stats, save_run_metadata
+from transformer.model import LanguageModel
+from transformer.tokenizer import byte_level_bpe, save_merge_rules, load_merge_rules
+from transformer.data import create_splits, sample_batch_from_split, get_split_pos
+from transformer.experiment import create_run_directory, save_config, save_metrics, save_run_summary, save_run_stats, save_run_metadata
 
-from config import NUM_STEPS, NUM_EVAL_STEPS, EVAL_INTERVAL, PEAK_LEARNING_RATE, TRAIN_SEED, VALIDATION_SEED, WARMUP_PERCENT, EMBEDDING_DIM, NUM_HEADS, NUM_LAYERS, CONTEXT_LENGTH, GRAD_CLIP_NORM, PATIENCE
+from transformer.config import NUM_STEPS, NUM_EVAL_STEPS, EVAL_INTERVAL, PEAK_LEARNING_RATE, TRAIN_SEED, VALIDATION_SEED, WARMUP_PERCENT, EMBEDDING_DIM, NUM_HEADS, NUM_LAYERS, CONTEXT_LENGTH, GRAD_CLIP_NORM, PATIENCE
 
 
 # Average loss over sampled batches without gradients, then restore training mode.
