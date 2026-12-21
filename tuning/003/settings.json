@@ -1,0 +1,39 @@
+{
+    "search_method": "random",
+    "requested_num_runs": 20,
+    "settings": {
+        "fixed": {
+            "--train-seed": 0,
+            "--tokenizer": "tokenizers/shakespeare.json",
+            "--context-length": 256,
+            "--warmup-percent": 5,
+            "--grad-clip-norm": 1.0
+        },
+        "search": {
+            "--peak-learning-rate": [
+                0.0001,
+                0.0003,
+                0.001
+            ],
+            "--embedding-dim": [
+                64,
+                128
+            ],
+            "--num-steps": [
+                2000,
+                4000,
+                6000
+            ],
+            "--num-heads": [
+                2,
+                4,
+                8
+            ],
+            "--num-layers": [
+                2,
+                4,
+                8
+            ]
+        }
+    }
+}

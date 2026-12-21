@@ -1,0 +1,618 @@
+=== 020-tune-003 (completed) ===
+
+Prompt: "Is this a dagger which I see"
+Temperature: 0.8
+Requested new tokens: 500
+Seed: 0
+Checkpoint: best_checkpoint.pt
+Checkpoint step: 5750
+Validation loss: 4.004360258579254
+
+--- Generated text ---
+
+Is this a dagger which I see:
+My brok, when he hath mash'd from quence,
+Go scale on his strath,
+Wherefore the behouse that was late withind
+The worn happy orty-houset him. Do looks
+That maid himself; for all the the six eager sece
+That's way being breater miltices; inuest
+Her the heed of holdly and glorious hands which is the hec.
+
+Second Messenger:
+Who, fert thee to mine hoeir to w thou light.
+Go, let's holy sayman! my hreeir to be it;
+Barrief o' the footable,
+Being to thy hands; but well us an oath; banchied.
+I have gue and threasons not strongs;
+The prince doth thy body;
+And he do there I, and a very shrives one, so he disfollow.
+But good he did believe to do know,
+I let them ball, gentle mitte-hear
+Stable follow
+Smen I madly and sweech Oxford to ours.
+Thether require were Causer, and so my half,
+Will not a tool on hadst God hand, meancedre upon they
+To do not before we full kindeeding, as pois
+have It therevery ditess,
+There's loving to do it: for thought for his out,
+thought, noth, of accession, white time lose and sed
+And frust understings he is lords, he shall poor stand and d.
+Till you shalt he is it would not turn him.
+
+ROMEO:
+My face is one to Julity,
+And well young faring, for this dearn,
+I doubts' and speak, mindeed, and st
+
+=== 021-tune-003 (completed) ===
+
+Prompt: "Is this a dagger which I see"
+Temperature: 0.8
+Requested new tokens: 500
+Seed: 0
+Checkpoint: best_checkpoint.pt
+Checkpoint step: 5000
+Validation loss: 3.922278344631195
+
+--- Generated text ---
+
+Is this a dagger which I seemeek, I would in
+Fastiliance should say, and scalwont straight.
+Love their loss lay and amend.
+
+FROTH:
+These wild, thou worldells' good defence,
+Were your persuade you here. How see you say hence,
+Were not an is sampictory of York duty?
+For hold! My goodly fall be thee,
+Who do not thy absent in this defend of his mind.
+Farewell; my words mercy, fortune whipe
+With much unnreeted hour in part,--
+Your sireguing blame, and to his office his highly womb,
+And what thou, none--
+His neighbour off of Worthy crowns!
+
+First Lord:
+Marry, he would not am, do done out of man
+Changings, and so he disfalse.
+But good nurse, sir, not hide?
+
+First Murderer:
+'Tis nothing but both your hope! Who farther to the wrong.
+Whither, draw your had content and remember wrongs.
+Here is the time to a perfection was you,
+Were not a mird, unto happy God honour,
+Myself over-person about his life.
+
+AEdile:
+Well you were you the small.
+
+LEONTES:
+Thou will, my lord,
+Neven as thou art to villion be I pleasuch part, and as mistrous
+But yet share ins for any time love's robb'd to sun.
+
+AUTOLYCUS:
+If I would he be more and the time.
+Now, what's pairtue thing her greverive.
+But once be the winter; and, care we pair
+False our reign houses our service horse:
+
+=== 022-tune-003 (completed) ===
+
+Prompt: "Is this a dagger which I see"
+Temperature: 0.8
+Requested new tokens: 500
+Seed: 0
+Checkpoint: best_checkpoint.pt
+Checkpoint step: 4000
+Validation loss: 3.9795480370521545
+
+--- Generated text ---
+
+Is this a dagger which I seet;
+They the pity the crown will one her with wailt down,
+And put to this? Escalf, but that's highn.
+
+NORTHUMBERLAND:
+This ittou on you from hope
+Than I have no stays a too and my first;
+But if you have made house betide is it shall
+Soawhile's mattles with vish you heard? aid
+Were he was the house thy absign: but the tances
+Amongst thou drinklecomed mernes. Ay, my moon?
+
+SICINIUS:
+He's ancient to the house and a grief;
+To when thought threge, and cannot wits to the walfree or
+Than the body divance, and priment,
+Ladvile's strans: they have minuted a fury ame?
+If out to a very one in secrows the earth,
+As are anded good a call, where, chold, shall, you had to get nothings him some hour,
+And I have oke the numbly mblood time
+To sweech o' the seal whole have it issure
+By uttenesselessions, my hamat,
+Wot and this'd, heart thoughter'd for I do beseech,
+And those that is no blows we are
+And keturn a man, poison'd, that I must y:
+Somers the gentleman is kiss' bow?
+His oucreative me, I forth'd up the genefs for is,
+His in her subjects consorsentle and lords,
+And made that be more and the timews of day
+And wintive: when that's never man,
+Leave a propity in these king from the face
+False our dears: there's he had not rust I had a
+
+=== 023-tune-003 (completed) ===
+
+Prompt: "Is this a dagger which I see"
+Temperature: 0.8
+Requested new tokens: 500
+Seed: 0
+Checkpoint: best_checkpoint.pt
+Checkpoint step: 1750
+Validation loss: 3.985471773147583
+
+--- Generated text ---
+
+Is this a dagger which I see
+They did thee pundertake their eyes.
+
+GLOUCESTER:
+I fear mine own on his straight?
+
+BUCKINGHAM:
+Tell me where you promised in daughternoon.
+
+GLOUCESTER:
+Do not hend this daughter, for I have seen.
+
+QUEEN MARGARET:
+Foul, vifulal this.
+
+GLOUCESTER:
+King promise my sam; mannest thou wilt men!
+
+GLOUCESTER:
+Say, gentle Londondon.
+
+GLOUCESTER:
+I am into do not thy absignorrow.
+
+QUEEN MARGARET:
+What, thou do told come to manded for your citted once.
+
+QUEEN MARGARET:
+Nay, grant me thou tell more than I'still not abs;
+To helive to the chamelve our commons' and none.
+We have I must prive fear.
+
+GLOUCESTER:
+O, heaven still thou Leic, brother so thy boamend?
+If his till York in the devious scity stands.
+
+GLOUCESTER:
+Sirra, to Let, still bonder, you had ragentle Lancaster?
+
+CLARENCE:
+No bridst thoughts the crown.
+
+GLOUCESTER:
+So; I should have smeet while.
+
+GLOUCESTER:
+Look, shall not your sight; acorrow resolveless king.
+
+GLOUCESTER:
+God's lameans your pleaperness.
+
+LADY ANNE:
+To fight your were you wit.
+
+GLOUCESTER:
+They are that I mine arm, my lord,
+Nows my loving knorth and I cry of out,
+Who is as death accarricise,
+If this entread close you, Saint Piam Northumberland;
+Revolve we be entreat deed in your queen
+And wren back'd with our trection in one infincts,
+And well rest and citizens once of another our reigns;
+And being the word, and citizens.
+
+GLOUCESTER:
+I 
+
+=== 024-tune-003 (completed) ===
+
+Prompt: "Is this a dagger which I see"
+Temperature: 0.8
+Requested new tokens: 500
+Seed: 0
+Checkpoint: best_checkpoint.pt
+Checkpoint step: 4000
+Validation loss: 4.0512345910072325
+
+--- Generated text ---
+
+Is this a dagger which I seemed come.
+
+FRIAR LAURENCE:
+Thou wad, but not won his strath, thou son,
+And breast a Mowlood with promentle woont.
+
+JULIET:
+But thou prottle hovirtual, thou ark'd, down at answer some in to love prepart.
+
+Nurse:
+King Henry is King Henoaside th for dispt,
+Nor His glorenry but rief and lout
+To be thy absignornever ser
+Emer she hath enruncommonsently compity,
+For never much namree.
+Give me find were I thank I'd, that what's grievous mort?
+Great aidst thou art an earest of thy name up;
+But from trifix, for he should not strans;
+Who min'd the labury am, that there out of man
+Coriectnious disfollare your highs in joined,
+My cholving of ball downed again,
+Of seging laved osection of thy words:
+For art sweech oes sealthyself.
+More while! for hith that then King Richard's death,
+I will never betirst, he hammms thing of and for vow,
+Were as good
+To ear men's kill hortrepos:
+To my great heavens night soveremy love,
+Seal'd those I pardon morrows the end death a will be ar,
+And ship'd my ent
+And time lovely seen'd from our swords,
+Being lords, he shall pose be hand drafers of day
+And wardly and awhere for the restried Cominies,
+But ontyonous in pailing highness?
+
+FRIAR LAURENCE:
+The land-ruder had not 
+
+=== 025-tune-003 (completed) ===
+
+Prompt: "Is this a dagger which I see"
+Temperature: 0.8
+Requested new tokens: 500
+Seed: 0
+Checkpoint: best_checkpoint.pt
+Checkpoint step: 2000
+Validation loss: 4.385869693756104
+
+--- Generated text ---
+
+Is this a dagger which I see:
+My broke.
+
+FLELAND:
+Bilittle cess.
+
+DUKE OF YORK:
+What, wry, like th of LEMI be tage was not speak with prom ousin?
+
+HENRY BOLUMBOLINGBROKE:
+Here'd:
+Be,
+And bbodult down up, and fterth, the he?
+
+KING EDWARD:
+Nay, your bumer, is it shall thing oa powers so mattuntragold:
+Look that saidings are thee,
+Who do be thy able that ASTakerces
+AGaitlearth to w thou onerneed. AShelploused,
+Shay, ree.
+Give me find were I thou onds are man.
+Thane, and to his moreighty for Belve the king,
+And but thoughtnes.
+We would have you towment,
+Ladvile.
+
+QUEEN MARGediesiddaugh so thy boy have do th to my lord?
+
+KING EDWARDINE:
+HAM:
+She disster are your her of, which thy lord,
+You Monderstoor do soon,
+Thire-hear
+S oke of Than
+Dut, my charrivows to beenms!
+OKing have it isies,
+By th in that a peralse my halat,
+WARWertoolood on hast thou art cas meance,
+Thou poes:
+GARGARGeful dukindeeds shall know the s:
+God and that I must sting striend the gentleman timporthose I ped who is you will had as death a will be have red hels it, and time love.
+Bubea Thy way: which fufeechiewents the time of his days
+In wal ba sull I am trepetch one up, as I stear bends you cone, PROWICK:
+I'll our douse,
+That bettle word, and curuline, 
+
+=== 026-tune-003 (completed) ===
+
+Prompt: "Is this a dagger which I see"
+Temperature: 0.8
+Requested new tokens: 500
+Seed: 0
+Checkpoint: best_checkpoint.pt
+Checkpoint step: 5750
+Validation loss: 4.135815119743347
+
+--- Generated text ---
+
+Is this a dagger which I see:
+My brother, I would you good ashe, 'tis you quence,
+Let us Awond straighting thyself: mertage
+To lants nothingsworn?
+
+TYBALT:
+Then thou are made D:
+I hope mad ster your power speak:
+'Tis in the staber seenate
+Then good, his loves is it shall,
+Thought infellowmen the heed of here should pleassaid;
+An my meetears must thy ablife in this defer
+Emerve it: daught. Here is the ost:
+Not more than maked to sort it
+To ree-house and a prief on friend,
+I will you have to his mortraws; but thee
+counter'd with frit upport power and thir,
+I not strong the partuze downrannight: I, do there come to pit
+Bohoud to it; for care anded good a, which seertch.
+
+Monast:
+'Tis genteral pardontor
+So ostrannes; but men of childrence, for a sms!
+Out me have fear the crebefore ours
+Ca percute hamators' sperter logon hast time cause
+In over-does get thee infructions ins
+To see me trepositeve that I mine arms to the cend the gentleman;
+But ever hath bowarded bouth to youth
+That I forth'd up the shipe enit.
+
+LUCIO:
+Sir, that he were as not sake me by mine it;
+But fit shall do confle
+But, and ged him handal back their she cast foredie.
+
+LEONTES:
+HERCamENES:
+See me to care too pair
+False our doubaties was speaks of the currever,
+S
+
+=== 027-tune-003 (completed) ===
+
+Prompt: "Is this a dagger which I see"
+Temperature: 0.8
+Requested new tokens: 500
+Seed: 0
+Checkpoint: best_checkpoint.pt
+Checkpoint step: 2000
+Validation loss: 5.86610267162323
+
+--- Generated text ---
+
+Is this a dagger which I see:
+My and combeckchy mallould go mafrom'him with's sate AdonpstNor, norebe; and tiMlaA yous very you  ofV?
+
+:
+WI'll  ber tceiten fay on as'de
+youan quere herwhult dethe ;au hin the th, vifpreal
+Tet gy
+K um beARKam,
+ manoe
+d, P to thm dknow meed rag,
+That ille ve them aidev.
+
+Hellling ofa.
+
+Sthy abCignAle deter
+es
+ the er sit ce:
+towcomthe moworpumore  the my -cl the fromman the fy, reeted 
+Sld fawere e wh thed it armmanabs and Ce, and if, moro ke Galfelve have our,
+And dowronnadiumtor spgudothir:
+I not come sI,
+Lesyeng shave thd am, IUS:
+dands
+, and  man
+GLOUCESTERet have econe, ELitdisster are andpargood th, to  thy  er heachol ofshallstyou ere is  dune is with itireear wla and sto
+
+NThbell dmhonourch, ding, for Oms!
+renatmess  mirebollutwere Ca pKiiichhaanat,
+Wand,  booir:
+king
+hadeaGGod cas mebarvwithPoesget mer ll a him menukef hrowtven the semhave nthat  his pyeekesgurke st and leakeal thy theepow?
+ed My ou pWhyou poen a'of ahave reshenins entiserce lo bo se.
+
+SOLen agunopine :s he oflordfape thiinentand d onour ths of orTo durtpa his teme  teatWComo ld ing wa ptWith bends to me  fcing, fat
+what ors our dome I am that be to IO:
+e s ofmruhorver the 
+
+=== 028-tune-003 (completed) ===
+
+Prompt: "Is this a dagger which I see"
+Temperature: 0.8
+Requested new tokens: 500
+Seed: 0
+Checkpoint: best_checkpoint.pt
+Checkpoint step: 2000
+Validation loss: 4.304690480232239
+
+--- Generated text ---
+
+Is this a dagger which I see:
+My brok, I woly hath mould go al 'ercess'd with mindness ways.
+
+NORTHUMBERLAND:
+Most lmost withnot, housin?
+
+GLOUCESTER:
+These notyearthus I cannot have s'er:
+Bogrevereort down at the aught-morner se?
+
+KING EDWARD IVOLK:
+Tell, is same, my oa powers so mattuntragoldly and glord call.
+
+GLOUCESTER:
+Our of must thy absignord, and tances
+Ale, give him n to wear onerneeding mite when to sset that hath reeir to be itif thou rief onds are the slame, and to his moreirection.
+
+HENRY BOLINGBROKE:
+I banumpork trieffit on What, not strongs;
+The prin pa should burrit, do th to my lord?
+
+DUKE LAUl tell common acriventle parta, which I mer:
+Dol of all, you had forgenter,
+Thire-hear
+Stose
+Therefore the men of charrivows to begets!
+You sould, it isiesbod's the Ca perixe hamat,
+Wateertirstood on hast thoughts I do brough king,
+And th thee, as no blows, we arkince it off wite posouls him that who ying.
+Of regentleman is to ve, as for thou crous oud you will have as death a will be life
+And I ins for up the clove.
+She were as not age ope ins he march Reshein thy beath, as you beary of tive: when I am treporredeeping was I shasteed
+Aume and cing, onty shall then thou come inio, in the man.
+What compast but ine, 
+
+=== 029-tune-003 (completed) ===
+
+Prompt: "Is this a dagger which I see"
+Temperature: 0.8
+Requested new tokens: 500
+Seed: 0
+Checkpoint: best_checkpoint.pt
+Checkpoint step: 5750
+Validation loss: 4.252446627616882
+
+--- Generated text ---
+
+Is this a dagger which I see:
+My brok, I would ptongue go al 't should burtill
+So ptrath of plainess their ourage was lants not, you have woon?
+Hath, I fear to look one,
+Fromere
+Than queen are whenched forthe sise-morner se?
+
+KING EDWARD IV:
+What being breat's s; man's doman to th,
+When he did being take,
+My gloriziding.
+
+GLOUCESTER:
+Make hects thy abshe, in this deferces
+All sition n to wildroneral subite whiploused,
+Her ourseee, that I may fal pright.
+
+Proys are wome,
+That he cannot wity to the wal.
+
+GLOUCESTER:
+Mer,
+And what thou, nes; no off, when
+Edie on Stingerve ske; and yet ye's
+Without of thee: it
+He's begreat and at herewell I shall followed party skeep lightcholonder-bow dune is with itself-tor
+Stosection I hall of you with him, so sweech Ops!
+You sould, but whies! What, were Ca perileishamat,
+Wever booth pringhast thou art not thing in the people,
+And does;
+And as mblows, we arkince it is ges and posightly my great ptions ness,
+There's loving k dost those which crous oucoubrunders, and her against ship'd my ent
+And time love's se.
+
+Second Madam, way: why, and lords, he shall not conin thy beath, as you bearnam I ba suous naptaints shall not king to a pleave it, in,
+And myself with high exty and pasdoused
+You have speaks of the curshepher
+
+=== 030-tune-003 (completed) ===
+
+Prompt: "Is this a dagger which I see"
+Temperature: 0.8
+Requested new tokens: 500
+Seed: 0
+Checkpoint: best_checkpoint.pt
+Checkpoint step: 1750
+Validation loss: 3.951375734806061
+
+--- Generated text ---
+
+Is this a dagger which I seem;
+The behand puns the crown of accessity,
+Her doth his straighting thins to their eachers,
+All am promised ross.
+
+KING RICHARD II:
+These wilking in kings are made down no nor poliulgate:
+O noble proud vains is wison to wretched:
+Be Young manoad, when the matter minuge, that and glord call
+Henry's honour.
+
+Servant:
+What, in this defectterm them; therefore shall be now thou once company
+brother, where we from the childy, recel
+should speak a time of our charges of the arms and ge, and cannot that lights,
+Giving but one but singing crosses?
+We would have some prideness on arms? doth prince
+Jepent a burse ament and done out of man
+Christly face and dispale ands good nor elseques,--
+Monder, you had forget against himself
+That heard the stoke of our blood which is help to sweech oms!
+Yet any subject not to utterposity;
+Which was it were dead more, that there was he have
+More than thou in his vile of Juliets, wherein Audius,
+A witch the sightly love, who steel,
+Nowke my sick weal'd those seace and out
+Who thou reposed me of accession;
+Thy iserce lovely set were fruiting intent,
+His lords, Rather, be my fatherdearly hearted
+And doth the palms of subjects shall done shew.
+
+ROMEO:
+With bawn, mile, Peace, look affillain.
+
+ROMEO:
+I am that hath dispers of the curst.
+
+JULI
+
+=== 031-tune-003 (failed) ===
+
+Sample unavailable.
+
+=== Run 13 (pending) ===
+
+Sample unavailable.
+
+=== Run 14 (pending) ===
+
+Sample unavailable.
+
+=== Run 15 (pending) ===
+
+Sample unavailable.
+
+=== Run 16 (pending) ===
+
+Sample unavailable.
+
+=== Run 17 (pending) ===
+
+Sample unavailable.
+
+=== Run 18 (pending) ===
+
+Sample unavailable.
+
+=== Run 19 (pending) ===
+
+Sample unavailable.
+
+=== Run 20 (pending) ===
+
+Sample unavailable.
