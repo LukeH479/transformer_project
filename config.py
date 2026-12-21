@@ -10,11 +10,11 @@ NUM_LAYERS = 4
 
 
 # Total training batches and optimizer updates in one run.
-NUM_STEPS = 100
+NUM_STEPS = 5000
 # Validation batches to average for each evaluation; no weight updates.
-NUM_EVAL_STEPS = 5
+NUM_EVAL_STEPS = 20
 # Run validation and print losses every this many training steps.
-EVAL_INTERVAL = 10
+EVAL_INTERVAL = 250
 
 PEAK_LEARNING_RATE = 3e-4
 # Maximum combined gradient norm before each optimizer update.

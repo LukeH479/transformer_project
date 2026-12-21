@@ -117,6 +117,11 @@ def main(run_id, record_summary=True, tokenizer_path=None, num_steps=NUM_STEPS,
     train_loss_sum = 0.0
     train_batch_count = 0
     training_tokens_processed = 0
+
+    best_val_loss = float("inf")
+    best_training_tokens_processed = None
+    best_training_duration_seconds = None
+    checkpoint_duration_seconds = 0.0
     # Include training and validation, excluding setup and checkpoint saving.
     if device.type == "mps":
         torch.mps.synchronize()
@@ -150,15 +155,34 @@ def main(run_id, record_summary=True, tokenizer_path=None, num_steps=NUM_STEPS,
                 f"Step {step + 1}: "
                 f"train loss = {train_loss:.4f}, "
                 f"validation loss = {val_loss:.4f}"
+                + (" (best so far)" if val_loss < best_val_loss else "")
             )
             train_loss_sum = 0.0
             train_batch_count = 0
 
+            if val_loss < best_val_loss:
+                best_val_loss = val_loss
+                best_training_tokens_processed = training_tokens_processed
+                if device.type == "mps":
+                    torch.mps.synchronize()
+                best_training_duration_seconds = perf_counter() - training_start - checkpoint_duration_seconds
+                checkpoint_start = perf_counter()
+                torch.save({
+                    "model_state_dict": model.state_dict(),
+                    "optimizer_state_dict": optimizer.state_dict(),
+                    "sampling_state": training_generator.get_state(),
+                    "step": step + 1,
+                    "validation_loss": val_loss,
+                }, run_directory / "best_checkpoint.pt")
+                checkpoint_duration_seconds += perf_counter() - checkpoint_start
+
     if device.type == "mps":
         torch.mps.synchronize()
-    training_duration_seconds = perf_counter() - training_start
+    training_duration_seconds = perf_counter() - training_start - checkpoint_duration_seconds
     save_run_stats(run_directory, parameter_count, training_tokens_processed,
-                   training_duration_seconds)
+                   training_duration_seconds,
+                   best_training_tokens_processed=best_training_tokens_processed,
+                   best_training_duration_seconds=best_training_duration_seconds)
     torch.save(model.state_dict(), run_directory / "model.pt")
     torch.save(optimizer.state_dict(), run_directory / "optimizer.pt")
     torch.save(training_generator.get_state(), run_directory / "sampling_state.pt")

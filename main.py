@@ -67,7 +67,7 @@ def main():
         run_id = get_next_run_id()
         folder_name = f"{run_id:03d}"
         if args.name:
-            folder_name += f"_{args.name}"
+            folder_name += f"-{args.name}"
         train(folder_name, record_summary=not args.no_summary, tokenizer_path=tokenizer_path,
               num_steps=args.num_steps, peak_learning_rate=args.peak_learning_rate,
               train_seed=args.train_seed, warmup_steps=args.warmup_steps,

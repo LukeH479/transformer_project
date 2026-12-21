@@ -20,7 +20,7 @@ def get_next_run_id():
     for directory in Path("runs").glob("*"):
         if not directory.is_dir():
             continue
-        match = re.fullmatch(r"([0-9]+)(?:_.+)?", directory.name)
+        match = re.fullmatch(r"([0-9]+)(?:[_-].+)?", directory.name)
         if match:
             highest_id = max(highest_id, int(match.group(1)))
 
@@ -63,11 +63,14 @@ def save_config(run_directory, num_steps=config.NUM_STEPS, peak_learning_rate=co
 
 
 def save_run_stats(run_directory, parameter_count, training_tokens_processed=0,
-                   training_duration_seconds=None):
+                   training_duration_seconds=None,
+                   best_training_tokens_processed=None, best_training_duration_seconds=None):
     stats = {
         "parameter_count": parameter_count,
         "training_tokens_processed": training_tokens_processed,
         "training_duration_seconds": training_duration_seconds,
+        "best_training_tokens_processed": best_training_tokens_processed,
+        "best_training_duration_seconds": best_training_duration_seconds,
     }
     (run_directory / "run_stats.json").write_text(
         json.dumps(stats, indent=4) + "\n", encoding="utf-8"
@@ -127,10 +130,17 @@ def save_run_summary(run_directory, summary_path="runs.csv"):
         settings.update(json.loads(stats_path.read_text(encoding="utf-8")))
     with (run_directory / "metrics.csv").open(newline="", encoding="utf-8") as file:
         final_metrics = None
+        best_metrics = None
         for row in csv.DictReader(file):
             final_metrics = row
+            if best_metrics is None or float(row["validation_loss"]) < float(best_metrics["validation_loss"]):
+                best_metrics = row
     if final_metrics is None or int(final_metrics["step"]) != settings["NUM_STEPS"]:
         raise ValueError("The run must have final-step metrics before recording its summary")
+
+    settings["best_step"] = int(best_metrics["step"])
+    settings["best_train_loss"] = float(best_metrics["train_loss"])
+    settings["best_validation_loss"] = float(best_metrics["validation_loss"])
 
     # Add missing configuration and stats columns before reading the header for this row.
     update_summary_columns(settings, summary_path)
@@ -142,7 +152,7 @@ def save_run_summary(run_directory, summary_path="runs.csv"):
 
     summary = dict(settings)
     summary.update({
-        "run_id": int(run_directory.name.split("_", 1)[0]),
+        "run_id": int(re.split(r"[_-]", run_directory.name, maxsplit=1)[0]),
         "comment": "",
         "recording_method": "automatic",
         "final_train_loss": final_metrics["train_loss"],

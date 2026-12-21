@@ -1,0 +1,12 @@
+{
+    "fixed": {
+        "--num-steps": 1000,
+        "--train-seed": 0,
+        "--tokenizer": "tokenizers/shakespeare.json"
+    },
+    "search": {
+        "--peak-learning-rate": [0.0001, 0.0003, 0.001],
+        "--num-layers": [2, 4],
+        "--embedding-dim": [64, 128]
+    }
+}
