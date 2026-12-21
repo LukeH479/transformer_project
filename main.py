@@ -3,7 +3,7 @@ import json
 import math
 from pathlib import Path
 
-from config import NUM_STEPS, PEAK_LEARNING_RATE, TRAIN_SEED, WARMUP_STEPS, EMBEDDING_DIM, NUM_HEADS, NUM_LAYERS, CONTEXT_LENGTH, GRAD_CLIP_NORM
+from config import NUM_STEPS, PEAK_LEARNING_RATE, TRAIN_SEED, WARMUP_PERCENT, EMBEDDING_DIM, NUM_HEADS, NUM_LAYERS, CONTEXT_LENGTH, GRAD_CLIP_NORM
 from experiment import get_next_run_id
 from generate import main as generate
 from train import main as train
@@ -22,8 +22,8 @@ def main():
                               help="Peak learning rate (default: config.PEAK_LEARNING_RATE)")
     train_parser.add_argument("--grad-clip-norm", type=float, default=GRAD_CLIP_NORM,
                               help="Maximum combined gradient norm (default: config.GRAD_CLIP_NORM)")
-    train_parser.add_argument("--warmup-steps", type=int, default=WARMUP_STEPS,
-                              help="Warmup steps; 0 skips warmup (default: config.WARMUP_STEPS)")
+    train_parser.add_argument("--warmup-percent", type=float, default=WARMUP_PERCENT,
+                              help="Percentage of training steps used for warmup, from 0 to below 100; 0 skips warmup (default: config.WARMUP_PERCENT)")
     train_parser.add_argument("--train-seed", type=int, default=TRAIN_SEED,
                               help="Model initialization and training sampling seed (default: config.TRAIN_SEED)")
     train_parser.add_argument("--embedding-dim", type=int, default=EMBEDDING_DIM,
@@ -70,7 +70,7 @@ def main():
             folder_name += f"-{args.name}"
         train(folder_name, record_summary=not args.no_summary, tokenizer_path=tokenizer_path,
               num_steps=args.num_steps, peak_learning_rate=args.peak_learning_rate,
-              train_seed=args.train_seed, warmup_steps=args.warmup_steps,
+              train_seed=args.train_seed, warmup_percent=args.warmup_percent,
               embedding_dim=args.embedding_dim, num_heads=args.num_heads,
               num_layers=args.num_layers, context_length=args.context_length,
               grad_clip_norm=args.grad_clip_norm, restart_from=args.restart_from)

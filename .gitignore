@@ -4,6 +4,7 @@ __pycache__/
 data/
 checkpoints/
 runs/
+tuning/
 .DS_Store
 development_notes.txt
 plan.md

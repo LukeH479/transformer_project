@@ -177,8 +177,29 @@ def plot_run_comparisons(session_directory):
     return plot_paths
 
 
+def combine_samples(session_directory):
+    session_directory = Path(session_directory).resolve()
+    project_directory = session_directory.parent.parent
+    runs = json.loads((session_directory / "runs.json").read_text(encoding="utf-8"))
+    sections = []
+    for run_number, run in enumerate(runs, start=1):
+        name = f"Run {run_number}"
+        sample = "Sample unavailable."
+        if run["run_directory"]:
+            run_directory = project_directory / run["run_directory"]
+            name = run_directory.name
+            sample_path = run_directory / "sample.txt"
+            if sample_path.exists():
+                sample = sample_path.read_text(encoding="utf-8")
+        sections.append(f"=== {name} ({run['status']}) ===\n\n{sample}")
+
+    samples_path = session_directory / "samples.txt"
+    samples_path.write_text("\n\n".join(sections), encoding="utf-8")
+    return samples_path
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Write a tuning session summary and loss plots.")
+    parser = argparse.ArgumentParser(description="Write a tuning session summary, plots, and samples.")
     parser.add_argument("--session", type=Path, required=True,
                         help="Tuning session directory, such as tuning/001")
     args = parser.parse_args()
@@ -186,6 +207,7 @@ def main():
     print(f"Saved loss curves: {plot_loss_curves(args.session)}")
     for plot_path in plot_run_comparisons(args.session):
         print(f"Saved comparison: {plot_path}")
+    print(f"Saved samples: {combine_samples(args.session)}")
 
 
 if __name__ == "__main__":

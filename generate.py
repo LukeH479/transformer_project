@@ -50,12 +50,16 @@ def main(run_directory="checkpoints", prompt="Is this a dagger which I see",
         num_layers=num_layers, num_heads=num_heads,
     )
 
-    weights = torch.load(
-        run_directory / "model.pt",
+    checkpoint = torch.load(
+        run_directory / "best_checkpoint.pt",
         map_location="cpu",
         weights_only=True,
     )
-    model.load_state_dict(weights)
+    model.load_state_dict(checkpoint["model_state_dict"])
+    print(
+        f"Using best checkpoint from step {checkpoint['step']} "
+        f"(validation loss = {checkpoint['validation_loss']:.4f})"
+    )
 
     model.to(device)
     model.eval()

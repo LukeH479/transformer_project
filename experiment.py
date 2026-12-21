@@ -38,7 +38,7 @@ def create_run_directory(run_id):
 
 
 def save_config(run_directory, num_steps=config.NUM_STEPS, peak_learning_rate=config.PEAK_LEARNING_RATE,
-                train_seed=config.TRAIN_SEED, warmup_steps=config.WARMUP_STEPS,
+                train_seed=config.TRAIN_SEED, warmup_percent=config.WARMUP_PERCENT,
                 embedding_dim=config.EMBEDDING_DIM, num_heads=config.NUM_HEADS,
                 num_layers=config.NUM_LAYERS, context_length=config.CONTEXT_LENGTH,
                 grad_clip_norm=config.GRAD_CLIP_NORM, restart_from=None):
@@ -49,7 +49,7 @@ def save_config(run_directory, num_steps=config.NUM_STEPS, peak_learning_rate=co
     }
     settings["NUM_STEPS"] = num_steps
     settings["PEAK_LEARNING_RATE"] = peak_learning_rate
-    settings["WARMUP_STEPS"] = warmup_steps
+    settings["WARMUP_PERCENT"] = warmup_percent
     settings["TRAIN_SEED"] = train_seed
     settings["EMBEDDING_DIM"] = embedding_dim
     settings["NUM_HEADS"] = num_heads

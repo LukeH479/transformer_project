@@ -19,9 +19,8 @@ EVAL_INTERVAL = 250
 PEAK_LEARNING_RATE = 3e-4
 # Maximum combined gradient norm before each optimizer update.
 GRAD_CLIP_NORM = 1.0
-# Optimizer updates spent increasing the learning rate; 0 skips warmup.
-# It is the percentage of total steps used
-WARMUP_STEPS = 5
+# Percentage of training updates spent increasing the learning rate; 0 skips warmup.
+WARMUP_PERCENT = 5
 
 # What fraction of the data is used for training
 SPLIT_SIZE = 0.9

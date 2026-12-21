@@ -145,6 +145,14 @@ def main():
                     break
             save_session_runs(session_directory, runs)
 
+    project_directory = Path(__file__).resolve().parent
+    subprocess.run(
+        [sys.executable, str(project_directory / "report.py"),
+         "--session", str(session_directory)],
+        cwd=project_directory,
+        check=True,
+    )
+
 
 if __name__ == "__main__":
     main()
