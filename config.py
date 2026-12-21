@@ -15,6 +15,8 @@ NUM_STEPS = 5000
 NUM_EVAL_STEPS = 20
 # Run validation and print losses every this many training steps.
 EVAL_INTERVAL = 250
+# Consecutive validation checks without improvement before stopping training.
+PATIENCE = 4
 
 PEAK_LEARNING_RATE = 3e-4
 # Maximum combined gradient norm before each optimizer update.

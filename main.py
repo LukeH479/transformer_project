@@ -1,9 +1,12 @@
+# Command-line entry point for training and generation: parse options, start training
+# with its saved settings and results, or generate text from an existing run's best checkpoint.
+# After training finishes, automatically generate and save a sample in the new run folder.
 import argparse
 import json
 import math
 from pathlib import Path
 
-from config import NUM_STEPS, PEAK_LEARNING_RATE, TRAIN_SEED, WARMUP_PERCENT, EMBEDDING_DIM, NUM_HEADS, NUM_LAYERS, CONTEXT_LENGTH, GRAD_CLIP_NORM
+from config import NUM_STEPS, PEAK_LEARNING_RATE, TRAIN_SEED, WARMUP_PERCENT, EMBEDDING_DIM, NUM_HEADS, NUM_LAYERS, CONTEXT_LENGTH, GRAD_CLIP_NORM, PATIENCE
 from experiment import get_next_run_id
 from generate import main as generate
 from train import main as train
@@ -14,10 +17,13 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     train_parser = commands.add_parser("train", help="Train a model using config.py")
     train_parser.add_argument("--name", help="Optional description appended to the sequential run number")
+    train_parser.add_argument("--comment", default="", help="Purpose or hypothesis of this training run")
     train_parser.add_argument("--restart-from", help="Previous run directory")
     train_parser.add_argument("--no-summary", action="store_true", help="Skip adding this run to runs.csv")
     train_parser.add_argument("--num-steps", type=int, default=NUM_STEPS,
                               help="Number of training steps (default: config.NUM_STEPS)")
+    train_parser.add_argument("--patience", type=int, default=PATIENCE,
+                              help="Positive number of consecutive validation checks without improvement before stopping (default: config.PATIENCE)")
     train_parser.add_argument("--peak-learning-rate", type=float, default=PEAK_LEARNING_RATE,
                               help="Peak learning rate (default: config.PEAK_LEARNING_RATE)")
     train_parser.add_argument("--grad-clip-norm", type=float, default=GRAD_CLIP_NORM,
@@ -73,7 +79,8 @@ def main():
               train_seed=args.train_seed, warmup_percent=args.warmup_percent,
               embedding_dim=args.embedding_dim, num_heads=args.num_heads,
               num_layers=args.num_layers, context_length=args.context_length,
-              grad_clip_norm=args.grad_clip_norm, restart_from=args.restart_from)
+              grad_clip_norm=args.grad_clip_norm, restart_from=args.restart_from,
+              comment=args.comment, patience=args.patience)
         run_directory = Path("runs") / folder_name
         generate(run_directory, generated_tokens=500,
                  output_path=run_directory / "sample.txt")

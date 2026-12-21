@@ -11,15 +11,8 @@ from model import LanguageModel
 from config import CONTEXT_LENGTH, EMBEDDING_DIM, NUM_LAYERS, NUM_HEADS, GENERATION_SEED
 
 
-# Rebuild the vocabulary, load the model, sample new tokens within its context limit, and print text.
-def main(run_directory="checkpoints", prompt="Is this a dagger which I see",
-         temperature=0.8, generated_tokens=1000, output_path=None):
-    if not prompt:
-        raise ValueError("Prompt must not be empty")
-    if temperature <= 0:
-        raise ValueError("Temperature must be positive")
-    if generated_tokens < 0:
-        raise ValueError("Output token count must not be negative")
+# Reconstruct the saved architecture and load its best checkpoint for evaluation.
+def load_model(run_directory, num_tokens, device):
     run_directory = Path(run_directory)
 
     config_path = run_directory / "config.json"
@@ -36,15 +29,6 @@ def main(run_directory="checkpoints", prompt="Is this a dagger which I see",
         num_heads = saved_config["NUM_HEADS"]
         generation_seed = saved_config.get("GENERATION_SEED", GENERATION_SEED)
 
-    device = torch.device(
-        "mps" if torch.backends.mps.is_available() else "cpu"
-    )
-    print(f"Using device: {device}")
-
-    bytes_to_tokens = load_merge_rules(run_directory / "merge_rules.json")
-    vocabulary = build_decoder(bytes_to_tokens)
-    num_tokens = 256 + len(bytes_to_tokens)
-    
     model = LanguageModel(
         num_tokens, context_length=context_length, embedding_dim=embedding_dim,
         num_layers=num_layers, num_heads=num_heads,
@@ -63,20 +47,11 @@ def main(run_directory="checkpoints", prompt="Is this a dagger which I see",
 
     model.to(device)
     model.eval()
+    return model, context_length, generation_seed, checkpoint
 
-    # Reset after model construction so only token sampling uses this sequence.
-    torch.manual_seed(generation_seed)
-    if device.type == "mps":
-        torch.mps.manual_seed(generation_seed)
 
-    output_ids = encode_sequence(prompt,bytes_to_tokens)
-
-    output_ids = torch.tensor(
-        output_ids,
-        dtype=torch.long,
-        device=device,
-    ).unsqueeze(0)
-
+# Sample new tokens, restricting each model input to its context window.
+def sample_tokens(model, output_ids, context_length, temperature, generated_tokens):
     for i in range(generated_tokens):
         current_prompt = output_ids[:, -context_length:]
 
@@ -91,16 +66,64 @@ def main(run_directory="checkpoints", prompt="Is this a dagger which I see",
 
 
             output_ids = torch.cat([output_ids, next_token],dim=1)
+    return output_ids
 
 
-    output_text = decode_sequence(
-        output_ids[0].tolist(),
-        vocabulary,
+# Save generated text with the settings and checkpoint that produced it.
+def save_sample(output_path, output_text, prompt, temperature, generated_tokens,
+                generation_seed, checkpoint):
+    header = (
+        f"Prompt: {json.dumps(prompt, ensure_ascii=False)}\n"
+        f"Temperature: {temperature}\n"
+        f"Requested new tokens: {generated_tokens}\n"
+        f"Seed: {generation_seed}\n"
+        "Checkpoint: best_checkpoint.pt\n"
+        f"Checkpoint step: {checkpoint['step']}\n"
+        f"Validation loss: {checkpoint['validation_loss']}\n"
+        "\n--- Generated text ---\n\n"
     )
+    Path(output_path).write_text(header + output_text, encoding="utf-8")
+
+
+# Rebuild the vocabulary, load the model, sample new tokens within its context limit, and print text.
+def main(run_directory="checkpoints", prompt="Is this a dagger which I see",
+         temperature=0.8, generated_tokens=1000, output_path=None):
+    
+    run_directory = Path(run_directory)
+
+    device = torch.device(
+        "mps" if torch.backends.mps.is_available() else "cpu"
+    )
+    print(f"Using device: {device}")
+
+    bytes_to_tokens = load_merge_rules(run_directory / "merge_rules.json")
+    vocabulary = build_decoder(bytes_to_tokens)
+    num_tokens = 256 + len(bytes_to_tokens)
+    model, context_length, generation_seed, checkpoint = load_model(
+        run_directory, num_tokens, device
+    )
+
+    # Reset after model construction so only token sampling uses this sequence.
+    torch.manual_seed(generation_seed)
+    if device.type == "mps":
+        torch.mps.manual_seed(generation_seed)
+
+    output_ids = torch.tensor(
+        encode_sequence(prompt, bytes_to_tokens),
+        dtype=torch.long,
+        device=device,
+    ).unsqueeze(0)
+    output_ids = sample_tokens(
+        model, output_ids, context_length, temperature, generated_tokens
+    )
+    output_text = decode_sequence(output_ids[0].tolist(), vocabulary)
 
     print(output_text)
     if output_path is not None:
-        Path(output_path).write_text(output_text, encoding="utf-8")
+        save_sample(
+            output_path, output_text, prompt, temperature, generated_tokens,
+            generation_seed, checkpoint,
+        )
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Generate text from a saved run.")

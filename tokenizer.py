@@ -1,4 +1,8 @@
-# Character-level tokenization: build a vocabulary and convert between text and token IDs.
+# Byte-level byte-pair encoding (BPE): learn reusable text pieces and map text to token IDs.
+# Every UTF-8 byte has a base ID (0-255); training repeatedly merges frequent adjacent
+# token pairs into new IDs (256 onwards). Pieces can cross word boundaries.
+# byte_level_bpe learns the rules; encode_sequence applies saved rules to new text.
+# build_decoder and decode_sequence turn IDs back into text; save/load preserve the rules.
 
 from pathlib import Path
 from collections import Counter
@@ -10,8 +14,9 @@ import heapq
 
 from config import VOCAB_SIZE
 
+# Training helper: add or remove one adjacent-pair occurrence and update its count
+# and heap priority in place. Positions identify the pair's left token.
 def update_pair_occurrence(pair_counts, pair_heap, pair_positions, pair, left_index, change):
-    # Keep occurrence positions and counts in sync for one added/removed edge.
     if change == -1:
         pair_positions[pair].remove(left_index)
     elif change == 1:
@@ -33,11 +38,13 @@ def update_pair_occurrence(pair_counts, pair_heap, pair_positions, pair, left_in
 
 
 
+# Training helper: replace one valid occurrence of the chosen pair with its new ID.
+# Update the linked positions and neighbouring pair counts in place; skip occurrences
+# invalidated by an earlier overlapping merge.
 def merge_pair_occurrence(
     tokenised_sequence, active, previous_pos, next_pos,
     pair_counts, pair_heap, pair_positions, best_pair, left_index, next_token_id,
 ):
-    # Validate and merge one occurrence, updating only its local neighbourhood.
     left_token, right_token = best_pair
     # An earlier merge can invalidate an overlapping snapshot occurrence.
     if not active[left_index]:
@@ -96,10 +103,13 @@ def merge_pair_occurrence(
 
 
 
+# Learn merge rules by repeatedly merging the most frequent adjacent token pair.
+# Stop at the vocabulary limit or when no pair occurs more than once. Return the
+# (left ID, right ID) -> merged ID rules and the actual size, including 256 base bytes.
 def byte_level_bpe(training_text, vocab_size=VOCAB_SIZE):
     # Start with UTF-8 bytes as token IDs 0-255. New merged IDs start at 256.
     tokenised_sequence = list(training_text.encode("utf-8"))
-    # Insertion order records the priority in which encoding applies the rules.
+    # Increasing IDs record merge priority; insertion order also allows decoder construction.
     merge_rules = {}
     next_token_id = 256
 
@@ -172,7 +182,9 @@ def byte_level_bpe(training_text, vocab_size=VOCAB_SIZE):
 
 
 
-# Convert UTF-8 bytes to token IDs using rules learned by byte_level_bpe.
+# Encode text into a list of IDs using existing merge rules; do not learn new rules.
+# Start with UTF-8 bytes and apply available merges in training-priority order.
+# Bytes without a matching merge remain base tokens, so unseen text can still be encoded.
 def encode_sequence(text, byte_mapping):
     if text == "":
         return []
@@ -243,6 +255,8 @@ def encode_sequence(text, byte_mapping):
 
 
 
+# Build an ID -> bytes lookup by expanding each learned merge from earlier tokens.
+# Keep bytes here because an individual token need not be a complete UTF-8 character.
 def build_decoder(merge_rules):
     vocabulary = {i: bytes([i]) for i in range(256)}
 
@@ -253,6 +267,8 @@ def build_decoder(merge_rules):
     return vocabulary
 
 
+# Join token bytes before decoding UTF-8. Invalid byte sequences, which a model can
+# generate, become replacement characters rather than raising a decoding error.
 def decode_sequence(tokens, vocabulary):
     return b"".join(vocabulary[token] for token in tokens).decode(
         "utf-8", errors="replace"
@@ -261,7 +277,8 @@ def decode_sequence(tokens, vocabulary):
     
 
 
-# Check that encoding and decoding the sample text recovers the original string.
+# Run a small demonstration: learn rules, encode new text, and check the decoded result.
+# This runs when starting tokenizer.py directly, not when importing it for training.
 def tokenize():
     training_text = "hello hello hello"
     merge_rules, _ = byte_level_bpe(training_text)
@@ -278,6 +295,8 @@ def tokenize():
     assert decoded_text == text
 
 
+# Save ordered [left ID, right ID, merged ID] records as JSON so the same tokenizer
+# can be reused without learning its vocabulary again.
 def save_merge_rules(merge_rules, path):
     records = [
         [left, right, token_id]
@@ -286,6 +305,7 @@ def save_merge_rules(merge_rules, path):
     Path(path).write_text(json.dumps(records),encoding="utf-8")
 
 
+# Restore the pair -> merged ID mapping from JSON, preserving its learning order.
 def load_merge_rules(path):
     records = json.loads(Path(path).read_text(encoding="utf-8"))
     return {

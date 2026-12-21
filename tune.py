@@ -1,4 +1,5 @@
-"""Train configurations with --search random --num-runs 3 or --search grid."""
+# Select configurations from tune.json, train them sequentially, track the session,
+# and generate its report. Run with --search random --num-runs 3 or --search grid.
 
 import argparse
 from itertools import product
@@ -10,6 +11,7 @@ import subprocess
 import sys
 
 
+# Combine fixed settings with random search values, returning the requested number of unique configurations.
 def select_random_configurations(settings, num_runs):
     if num_runs <= 0:
         raise ValueError("--num-runs must be positive")
@@ -31,6 +33,7 @@ def select_random_configurations(settings, num_runs):
     return configurations
 
 
+# Combine fixed settings with every unique combination of the search values.
 def select_grid_configurations(settings):
     flags = list(settings["search"])
     # Remove repeated candidate values without changing their order.
@@ -43,6 +46,7 @@ def select_grid_configurations(settings):
     return configurations
 
 
+# Convert one configuration into CLI flags and run main.py train, raising an error if it fails.
 def train_configuration(configuration):
     project_directory = Path(__file__).resolve().parent
     command = [sys.executable, str(project_directory / "main.py"), "train"]
@@ -55,13 +59,15 @@ def train_configuration(configuration):
     subprocess.run(command, cwd=project_directory, check=True)
 
 
+# Save each selected configuration, its training folder, and its current status to runs.json.
 def save_session_runs(session_directory, runs):
     (session_directory / "runs.json").write_text(
         json.dumps(runs, indent=4) + "\n", encoding="utf-8"
     )
 
 
-def create_tuning_session(settings, search_method, num_runs, configurations):
+# Create a numbered session folder, save its settings and comment, and register pending runs.
+def create_tuning_session(settings, search_method, num_runs, configurations, comment=""):
     tuning_directory = Path(__file__).resolve().parent / "tuning"
     session_id = max(
         (int(path.name) for path in tuning_directory.glob("*")
@@ -71,6 +77,7 @@ def create_tuning_session(settings, search_method, num_runs, configurations):
     session_directory = tuning_directory / f"{session_id:03d}"
     session_directory.mkdir(parents=True, exist_ok=False)
     snapshot = {
+        "comment": comment,
         "search_method": search_method,
         "requested_num_runs": num_runs,
         "settings": settings,
@@ -94,12 +101,15 @@ def create_tuning_session(settings, search_method, num_runs, configurations):
     return session_directory, runs
 
 
+# Read CLI options and settings, select and train configurations, update statuses, and launch the report.
 def main():
     parser = argparse.ArgumentParser(description="Select and train tuning configurations.")
     parser.add_argument("--search", choices=["random", "grid"], default="random",
                         help="Selection method (default: random)")
     parser.add_argument("--num-runs", type=int,
                         help="Number of configurations to select for random search")
+    parser.add_argument("--comment", default="",
+                        help="Purpose or hypothesis of this tuning session")
     args = parser.parse_args()
     if args.search == "random" and args.num_runs is None:
         parser.error("--num-runs is required for random search")
@@ -118,7 +128,7 @@ def main():
         parser.error(str(error))
 
     session_directory, runs = create_tuning_session(
-        settings, args.search, args.num_runs, configurations
+        settings, args.search, args.num_runs, configurations, comment=args.comment
     )
     print(f"Tuning session: {session_directory}", flush=True)
 

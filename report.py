@@ -1,3 +1,7 @@
+# Build comparison reports from an existing tuning session; no training or generation runs here.
+# runs.json identifies the runs, whose saved settings, statistics, metrics, and samples
+# supply the report. Save the summary table, plots, and combined samples in the session folder.
+# Run paths in runs.json are relative to the project root, two levels above tuning/001.
 """Summarise a tuning session with: python report.py --session tuning/001."""
 
 import argparse
@@ -8,6 +12,9 @@ from pathlib import Path
 import re
 
 
+# Turn one runs.json entry into a summary row using its saved configuration, stats,
+# and metrics. Retain requested settings when files are missing; find the best validation
+# checkpoint and only report final losses when metrics reach the recorded completion step.
 def summarise_run(run, project_directory):
     row = {
         "rank": "",
@@ -37,14 +44,18 @@ def summarise_run(run, project_directory):
             row["best_step"] = int(best["step"])
             row["best_train_loss"] = float(best["train_loss"])
             row["best_validation_loss"] = float(best["validation_loss"])
-            # Partial training metrics are not final results.
+            # Early-stopped runs finish at completed_steps; older runs use NUM_STEPS.
+            # Leave final losses blank if metrics do not reach that expected final step.
             final = metrics[-1]
-            if int(final["step"]) == row.get("NUM_STEPS"):
+            if int(final["step"]) == row.get("completed_steps", row.get("NUM_STEPS")):
                 row["final_train_loss"] = float(final["train_loss"])
                 row["final_validation_loss"] = float(final["validation_loss"])
     return row
 
 
+# Write summary.csv with one row per session run, including failed and pending runs.
+# Rank completed runs with validation metrics by lowest best loss, leaving others unranked.
+# Collect settings columns across all rows, keep result columns at the end, and return the path.
 def write_summary(session_directory):
     session_directory = Path(session_directory).resolve()
     project_directory = session_directory.parent.parent
@@ -65,6 +76,7 @@ def write_summary(session_directory):
 
     columns = ["rank", "run_name", "run_directory", "status"]
     result_columns = [
+        "completed_steps", "stopped_early",
         "parameter_count", "training_tokens_processed", "training_duration_seconds",
         "best_training_tokens_processed", "best_training_duration_seconds",
         "best_step", "best_train_loss", "best_validation_loss",
@@ -84,6 +96,9 @@ def write_summary(session_directory):
     return summary_path
 
 
+# Read each run's metrics.csv and save loss_curves.png with training and validation
+# loss against step in separate panels. Match each run's colour across both panels,
+# label incomplete runs, skip missing/empty metrics, and return the saved image path.
 def plot_loss_curves(session_directory):
     from matplotlib.figure import Figure
 
@@ -134,6 +149,9 @@ def plot_loss_curves(session_directory):
     return plot_path
 
 
+# Save two scatter plots: best validation loss against total training duration and
+# parameter count. Use completed runs with finite measurements, label points with
+# run IDs, and return both image paths. These plots compare whole runs, not individual steps.
 def plot_run_comparisons(session_directory):
     from matplotlib.figure import Figure
 
@@ -177,6 +195,9 @@ def plot_run_comparisons(session_directory):
     return plot_paths
 
 
+# Copy existing sample.txt contents into the session's samples.txt in session order.
+# Label each section with run name and status, retain any saved generation-settings header,
+# mark missing samples as unavailable, and return the output path without regenerating text.
 def combine_samples(session_directory):
     session_directory = Path(session_directory).resolve()
     project_directory = session_directory.parent.parent
@@ -198,6 +219,8 @@ def combine_samples(session_directory):
     return samples_path
 
 
+# Read --session, generate every report artifact, and print its saved location.
+# tune.py calls this after successful training; it can also rerun reports independently.
 def main():
     parser = argparse.ArgumentParser(description="Write a tuning session summary, plots, and samples.")
     parser.add_argument("--session", type=Path, required=True,
